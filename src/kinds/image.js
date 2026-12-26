@@ -53,12 +53,18 @@ export function build(shot) {
     root.appendChild(tag);
   }
 
+  root.appendChild(el('div', 'scan'));
+  const sweep = el('div', 'sweep');
+  root.appendChild(sweep);
+
   const sheen = el('div', 'sheen');
   root.appendChild(sheen);
   root.appendChild(el('div', 'shade'));
 
   const move = MOVES[shot.move] || MOVES.hold;
   const span = Math.min(shot.t1 - shot.t0, 7);
+  const SWEEP_EVERY = 4.4;
+  const SWEEP_FOR = 1.25;
 
   return {
     root,
@@ -75,6 +81,15 @@ export function build(shot) {
       }
       sheen.style.setProperty('--sx', `${(50 + 26 * Math.sin(t * 0.32)).toFixed(1)}%`);
       sheen.style.setProperty('--sy', `${(38 + 14 * Math.cos(t * 0.24)).toFixed(1)}%`);
+
+      // a soft key light wipes across the frame every few seconds
+      const phase = ((t - shot.t0) % SWEEP_EVERY) / SWEEP_FOR;
+      if (phase >= 0 && phase < 1) {
+        sweep.style.opacity = Math.sin(Math.PI * phase).toFixed(3);
+        sweep.style.transform = `translate3d(${(-560 + 2500 * phase).toFixed(1)}px, 0, 0) skewX(-14deg)`;
+      } else if (sweep.style.opacity !== '0') {
+        sweep.style.opacity = '0';
+      }
     },
   };
 }

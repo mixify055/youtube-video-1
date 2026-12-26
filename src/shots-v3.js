@@ -9,7 +9,7 @@
 
 export const SHOTS = [
   /* ==================================================== hook 0:00 ==== */
-  { id: 'h-open', t0: 0.0, t1: 3.18, kind: 'image', src: 'v3-graveyard-hook', move: 'pushIn' },
+  { id: 'h-open', t0: 0.0, t1: 3.18, kind: 'image', src: 'v3-graveyard-hook', move: 'push' },
   { id: 'h-github', t0: 3.18, t1: 8.26, kind: 'image', src: 'v3-github-dead', move: 'driftL' },
   {
     id: 'h-graveyard',

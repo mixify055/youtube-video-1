@@ -129,6 +129,9 @@ export function build(shot) {
         const p = easeOutExpo(clamp(inv(at, at + 0.4, t)));
         c.chip.style.opacity = p.toFixed(3);
         c.chip.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px) scale(${(0.9 + 0.1 * p).toFixed(3)})`;
+        if (c.item.hot && p > 0.9) {
+          c.chip.style.boxShadow = `0 0 ${(46 + 26 * Math.sin(t * 4.4)).toFixed(1)}px rgba(91, 140, 255, 0.42)`;
+        }
       }
     });
   }

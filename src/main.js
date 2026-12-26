@@ -3,7 +3,7 @@ import { PARTS as PARTS_V1 } from './parts.js';
 import { SHOTS as SHOTS_V3 } from './shots-v3.js';
 import { PARTS as PARTS_V3 } from './parts-v3.js';
 import { captions } from './lib/captions.js';
-import { clamp, timecode, fitStage } from './lib/util.js';
+import { clamp, hash, easeOutExpo, timecode, fitStage } from './lib/util.js';
 import { build as buildImage } from './kinds/image.js';
 import { build as buildType } from './kinds/type.js';
 import { build as buildBoard } from './kinds/board.js';
@@ -52,8 +52,12 @@ const stage = document.getElementById('stage');
 const scene = document.getElementById('scene');
 const flash = document.getElementById('flash');
 const grain = document.getElementById('grain');
+const vignette = document.getElementById('vignette');
+const impact = document.getElementById('impact');
+const barsEl = [...document.querySelectorAll('#bars i')];
 const tag = document.getElementById('tag');
-const prog = document.querySelector('#prog i');
+const prog = document.getElementById('fill');
+const ticks = document.getElementById('ticks');
 const capsRoot = document.getElementById('cap-inner');
 const capsBox = document.getElementById('caps');
 
@@ -89,6 +93,82 @@ function shotAt(t) {
   return hit;
 }
 
+/* ------------------------------------------------------------------ fx */
+
+// How far the whole frame kicks in on a cut, by kind of picture on screen.
+const PUNCH = {
+  image: 0.055,
+  slate: 0.085,
+  stamp: 0.07,
+  logos: 0.05,
+  board: 0.03,
+  ui: 0.03,
+  type: 0.022,
+  editorial: 0.025,
+};
+
+// Every moment the frame should flash: cuts into a picture, chapter cards, and
+// the `pop` lines that land on a punch word.
+const BURSTS = [];
+for (const s of TIMELINE) {
+  if (s.kind === 'image') BURSTS.push({ t: s.t0, power: s.id === 'h-open' ? 0.95 : 0.42 });
+  if (s.kind === 'slate' || s.kind === 'logos') BURSTS.push({ t: s.t0, power: 0.85 });
+  if (s.kind === 'stamp') BURSTS.push({ t: s.t0 + (s.delay ?? 0.18), power: 1 });
+  for (const line of s.lines || []) {
+    if (line.pop) BURSTS.push({ t: line.at ?? s.t0, power: 0.62 });
+  }
+}
+BURSTS.sort((a, b) => a.t - b.t);
+const BURST_LIFE = 0.5;
+
+function burstAt(t) {
+  let lo = 0;
+  let hi = BURSTS.length - 1;
+  let last = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (BURSTS[mid].t <= t) {
+      last = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  let power = 0;
+  for (let i = last; i >= 0; i--) {
+    const age = t - BURSTS[i].t;
+    if (age > BURST_LIFE) break;
+    power = Math.max(power, BURSTS[i].power * Math.pow(1 - age / BURST_LIFE, 2));
+  }
+  return power;
+}
+
+function cutFx(t, shot, age) {
+  const punch = PUNCH[shot.kind] ?? 0;
+  const settle = 1 - easeOutExpo(clamp(age / 0.5));
+  // a sub-pixel float keeps stills from feeling frozen
+  const wx = Math.sin(t * 1.7) * 0.6;
+  const wy = Math.cos(t * 1.3) * 0.5;
+  scene.style.transform = `translate3d(${wx.toFixed(3)}px, ${wy.toFixed(3)}px, 0) scale(${(1 + punch * settle).toFixed(4)})`;
+
+  const burst = burstAt(t);
+  impact.style.opacity = (burst * 0.6).toFixed(3);
+  if (burst > 0.005) {
+    impact.style.transform = `scale(${(1.32 - 0.24 * burst).toFixed(3)}) rotate(${((current?.rot ?? 0) + 6 * burst).toFixed(2)}deg)`;
+  }
+  vignette.style.setProperty('--vg', (1 - 0.45 * burst).toFixed(3));
+
+  let bar = 0;
+  if (shot.kind === 'slate') {
+    bar = 76 * Math.min(easeOutExpo(clamp(age / 0.4)), 1 - clamp((t - (shot.t1 - 0.24)) / 0.24));
+  }
+  const h = `${Math.max(0, bar).toFixed(1)}px`;
+  if (barsEl[0].style.height !== h) {
+    barsEl[0].style.height = h;
+    barsEl[1].style.height = h;
+  }
+}
+
 /* --------------------------------------------------------------- grain */
 
 function grainTile() {
@@ -118,7 +198,7 @@ function mount(shot) {
   if (current) current.inst.root.remove();
   const inst = BUILDERS[shot.kind](shot);
   scene.appendChild(inst.root);
-  current = { shot, inst };
+  current = { shot, inst, rot: (hash(shot.t0 * 3.1 + 0.5) - 0.5) * 34 };
 }
 
 function overlay(t, shot) {
@@ -146,14 +226,18 @@ function overlay(t, shot) {
 }
 
 function hud(t) {
-  let label = '';
-  for (const part of CUT.parts) {
-    if (part.t0 <= t) label = `${String(part.n).padStart(2, '0')} \u00b7 ${part.title}`;
+  let part = null;
+  for (const p of CUT.parts) {
+    if (p.t0 <= t) part = p;
   }
+  const label = part ? `${String(part.n).padStart(2, '0')} \u00b7 ${part.title}` : '';
   if (tag.dataset.label !== label) {
     tag.dataset.label = label;
     tag.textContent = label;
   }
+  const p = easeOutExpo(clamp((t - (part?.t0 ?? 0)) / 0.5));
+  tag.style.opacity = (0.3 + 0.7 * p).toFixed(3);
+  tag.style.transform = `translateX(${((1 - p) * -18).toFixed(1)}px)`;
   prog.style.width = `${((t / DURATION) * 100).toFixed(2)}%`;
 }
 
@@ -167,6 +251,7 @@ function setTime(t) {
   if (!current || current.shot.id !== shot.id) mount(shot);
 
   current.inst.update(time);
+  cutFx(time, shot, time - shot.t0);
   overlay(time, shot);
   hud(time);
 
@@ -204,6 +289,12 @@ async function boot() {
 
   const data = await fetch(CUT.transcript).then((r) => r.json());
   caps = captions(data.segments, capsRoot);
+
+  for (const part of CUT.parts) {
+    const tick = document.createElement('i');
+    tick.style.left = `${((part.t0 / DURATION) * 100).toFixed(2)}%`;
+    ticks.appendChild(tick);
+  }
 
   const sources = new Set();
   for (const s of CUT.shots) {

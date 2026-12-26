@@ -142,7 +142,7 @@ html, body {
 
 .shot-type .stack {
   position: relative;
-  width: 1560px;
+  width: 1620px;
   text-align: center;
 }
 
@@ -622,7 +622,30 @@ html, body {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 82% 82% at 50% 48%, transparent 46%, rgba(0, 0, 0, 0.5) 100%);
+  opacity: var(--vg, 1);
 }
+
+/* radial speed lines that snap out on a punch */
+#impact {
+  position: absolute;
+  inset: -14%;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0.7) 0deg 0.22deg,
+    transparent 0.22deg 2.6deg
+  );
+  -webkit-mask-image: radial-gradient(closest-side, transparent 34%, #000 76%);
+  mask-image: radial-gradient(closest-side, transparent 34%, #000 76%);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+/* letterbox bars that close in for the opening shot and every chapter card */
+#bars { position: absolute; inset: 0; }
+#bars i { position: absolute; left: 0; right: 0; height: 0; background: #04060c; }
+#bars i:first-child { top: 0; }
+#bars i:last-child { bottom: 0; }
 
 #flash {
   position: absolute;
@@ -657,12 +680,33 @@ html, body {
 }
 
 #prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.07); }
-#prog i {
+#fill {
+  position: relative;
   display: block;
   height: 100%;
   width: 0%;
   background: linear-gradient(to right, var(--blue), var(--violet));
   box-shadow: 0 0 18px rgba(91, 140, 255, 0.8);
+}
+#fill::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 18px var(--blue), 0 0 4px rgba(255, 255, 255, 0.9);
+}
+#ticks { position: absolute; inset: 0; }
+#ticks i {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 9px;
+  background: rgba(242, 245, 255, 0.32);
 }
 
 /* ========================================================= captions == */
@@ -690,13 +734,19 @@ html, body {
   text-shadow: 0 3px 22px rgba(0, 0, 0, 0.95), 0 0 60px rgba(0, 0, 0, 0.6);
 }
 
-#cap-inner .w { transition: none; }
-#cap-inner .w.on { color: #ffffff; }
-#cap-inner .w.hot { color: var(--blue); }
+#cap-inner .w {
+  display: inline-block;
+  transform-origin: 50% 82%;
+  transition: none;
+  will-change: transform;
+}
+#cap-inner .w.on { color: #ffffff; text-shadow: 0 3px 22px rgba(0, 0, 0, 0.95), 0 0 42px rgba(91, 140, 255, 0.45); }
+#cap-inner .w.hot { color: #8fb2ff; }
+#cap-inner .w.hot.on { color: var(--blue); text-shadow: 0 3px 22px rgba(0, 0, 0, 0.95), 0 0 46px rgba(91, 140, 255, 0.7); }
 #caps.off { display: none; }
 
 /* light cards: the vignette, the grain and the caption band all have to flip */
-body.light-shot #vignette { opacity: 0.14; }
+body.light-shot #vignette { opacity: calc(0.14 * var(--vg, 1)); }
 body.light-shot #grain { opacity: 0.05; mix-blend-mode: multiply; }
 body.light-shot #caps {
   background: linear-gradient(to top, rgba(241, 237, 228, 0.97) 0%, rgba(241, 237, 228, 0.78) 40%, transparent 100%);
@@ -931,3 +981,87 @@ body.render #chrome { display: none; }
 .site .count.hot b { color: var(--pink); text-shadow: 0 0 44px rgba(255, 59, 92, 0.45); }
 .site .q { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); font-size: 23px; color: rgba(242, 245, 255, 0.82); opacity: 0; will-change: transform, opacity; }
 .site .q em { font-style: normal; font-family: var(--mono); font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink); white-space: nowrap; }
+
+/* ============================================================ motion == */
+
+/* ---------------------------------------------------- kinetic type ---- */
+
+.shot-type .line .w,
+.shot-slate .title .w {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.shot-type .line .kicker { will-change: transform, opacity; }
+
+/* accent words are welded into a solid marker slab: the colour wipes in
+   behind the word, then the word itself flips to ink on top of it */
+.shot-type .line .w.slab,
+.shot-slate .title .w.slab {
+  padding: 0 0.09em 0.01em 0.06em;
+  margin: 0 0.015em;
+  border-radius: 0.05em;
+  background-repeat: no-repeat;
+  background-position: 50% 58%;
+  background-size: 0% 0.96em;
+  background-image: linear-gradient(var(--slab, var(--blue)), var(--slab, var(--blue)));
+}
+.shot-type .line .accent { --slab: var(--blue); }
+.shot-type .line .accent.pink { --slab: var(--pink); }
+.shot-type .line .accent.lime { --slab: var(--lime); }
+.shot-type .line .accent.violet { --slab: var(--violet); }
+.shot-type .line .accent.amber { --slab: var(--amber); }
+.shot-type.paper .line .accent { --slab: #2f5fd0; }
+
+.shot-type .line .w.slab.lit,
+.shot-slate .title .w.slab.lit { color: #05070d; }
+.shot-type.paper .line .w.slab.lit { color: #f2f5ff; }
+
+.shot-slate .title .accent { --slab: var(--blue); }
+
+/* --------------------------------------------------------- slate ----- */
+
+.shot-slate .ghost {
+  position: absolute;
+  top: 88px;
+  right: 100px;
+  font-size: 470px;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 3px rgba(242, 245, 255, 0.13);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.shot-slate .num { will-change: transform, opacity; }
+.shot-slate .title { will-change: transform; }
+
+/* --------------------------------------------------------- image ----- */
+
+.shot-image .scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.055) 0 1px,
+    transparent 1px 4px
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.shot-image .sweep {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 520px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(206, 224, 255, 0.14), transparent);
+  mix-blend-mode: screen;
+  transform: translate3d(-560px, 0, 0) skewX(-14deg);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
