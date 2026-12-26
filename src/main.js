@@ -31,7 +31,8 @@ const CUTS = {
     shots: SHOTS_V3,
     parts: PARTS_V3,
     duration: 437.0808,
-    audio: './video%203%20audio.mp3',
+    // Narration + original score + synced foley, mastered in tools/audio.
+    audio: 'assets/audio/v3-mix.m4a',
     transcript: 'src/data/transcripts/video%203%20audio.json',
   },
   v1: {

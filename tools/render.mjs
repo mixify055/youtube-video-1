@@ -26,8 +26,11 @@ const FPS = num('fps', 30);
 const FROM = num('from', 0);
 const SECONDS = num('seconds', 0);
 const SCALE = num('scale', 1);
-const AUDIO = 'audio/master.m4a';
-const OUT = path.join('out', flag('out', 'looks-clean-bro.mp4'));
+const CUT = flag('cut', 'v3');
+// v3 carries the mastered soundtrack (narration + score + foley); v1 keeps its
+// original voice master.
+const AUDIO = flag('audio', CUT === 'v3' ? 'assets/audio/v3-mix.m4a' : 'audio/master.m4a');
+const OUT = path.join('out', flag('out', `looks-clean-bro${CUT === 'v3' ? '-v3' : ''}.mp4`));
 const PORT = num('port', 12000);
 const VW = Math.round(1920 * SCALE);
 const VH = Math.round(1080 * SCALE);
@@ -42,7 +45,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-await page.goto(`http://localhost:${PORT}/?render=1${SCALE !== 1 ? `&scale=${SCALE}` : ''}`, { waitUntil: 'load' });
+await page.goto(`http://localhost:${PORT}/?render=1${CUT !== 'v3' ? `&cut=${CUT}` : ''}${SCALE !== 1 ? `&scale=${SCALE}` : ''}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready === true);
 
 const duration = await page.evaluate(() => window.__duration);

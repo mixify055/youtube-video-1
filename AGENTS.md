@@ -8,15 +8,44 @@ the page is driven by a timestamp and screenshotted into ffmpeg.
 
 ```bash
 npm run serve                    # static server on :12000
+npm run mix                      # score + foley + narration -> assets/audio/v3-mix.m4a
 node tools/snapshot.mjs 21.6     # one PNG -> /tmp/frames/
 node tools/looks.mjs             # the three look variants -> out/looks/
 npm run render:preview           # first 60s -> preview.mp4
-npm run render                   # full cut -> out/looks-clean-bro.mp4
+npm run render                   # full v3 cut with the mix -> out/looks-clean-bro-v3.mp4
 ```
 
 `http://localhost:12000/` is the player (space = play, drag = scrub).
 `?render=1` exposes `window.__renderFrame(t)` and hides the controls.
 `/compare.html` shows three treatments of the same moment, keys 1-2-3.
+
+## Soundtrack
+
+`npm run mix` builds the whole soundtrack in code (`tools/audio/`), no sample
+packs and no licences: five score cues (one per part, each on its own tempo and
+chord loop), foley read straight off the shot table, and the narration,
+compressed and ducked over with `src/data/energy.json`.
+
+| Output | What it is |
+| --- | --- |
+| `assets/audio/v3-mix.m4a` | Mastered mix: narration + score + foley. The player and `tools/render.mjs --cut v3` both play this file, so preview and export agree by construction. |
+| `assets/audio/v3-music.m4a` | Score stem (bed + accent hits), already ducked. |
+| `assets/audio/v3-sfx.m4a` | Foley stem, already placed. |
+
+- **The shot table is the cue sheet.** Cuts, `pop` lines, stamp slams, typed
+  prompts, inbox rows, counters, chips and ledgers all emit foley from
+  `src/shots-v3.js`; hand-placed earcons (coins, hearts, the "Yes, I need
+  this." chime) sit in the marked block at the bottom of `tools/audio/sfx.mjs`.
+  Retime a shot or add a pop line, then run `npm run mix`.
+- **Balance.** Narration sits around -16 LUFS. The bed runs ~12 LU under it
+  (-28.7 LUFS) and ducks ~5 dB while the voice is active; foley sits ~10 LU
+  under. A -3.5 dB low shelf at 85 Hz on the master keeps the kick/sub from
+  crowding the narration. Chapter risers, braams, the cold open and the final
+  landing go through a separate accent bus so slates hit hard without raising
+  the bed. Target is -14.5 LUFS / true peak <= -1 dBFS.
+- **Tuning.** `--music-gain`, `--hits-gain`, `--sfx-gain`, `--duck`,
+  `--low-shelf`, `--target`, `--keep <dir>` (dumps WAVs per bus) and `--cues`
+  (prints the cue sheet) are the knobs on `tools/audio/mix.mjs`.
 
 ## Three languages, one rule
 
@@ -39,7 +68,12 @@ No card sits longer than ~8s, and every cut lands on a stressed word.
 | `src/kinds/*.js` | One file per kind: `type`, `image`, `editorial`, `board`, `ui`, `slate`, `stamp`, `placeholder`. |
 | `src/lib/captions.js` | Word-synced karaoke band from the transcript. |
 | `src/lib/util.js` | Easing, `el`, `rich`, `fitStage`. |
-| `tools/render.mjs` | Frames through ffmpeg's stdin. |
+| `tools/render.mjs` | Frames through ffmpeg's stdin. Defaults to the v3 cut + `assets/audio/v3-mix.m4a`. |
+| `tools/audio/mix.mjs` | Builds the soundtrack: score, foley, ducking, master, encode. |
+| `tools/audio/score.mjs` | Five-cue score. Automation keyframes are in absolute seconds. |
+| `tools/audio/sfx.mjs` | Foley cue sheet derived from `src/shots-v3.js` + earcons. |
+| `tools/audio/instruments.mjs` | Synth voices (drums, bass, pad, pluck, keys, braam, foley). |
+| `tools/audio/dsp.mjs` | Buses, oscillators, SVF, FDN reverb, WAV writer. |
 | `tools/plates.py` | Normalises `assets/img` -> `assets/plate` at 1920x1080. |
 
 `archive/v1-visuals` (tag) holds the abandoned canvas-city build.
