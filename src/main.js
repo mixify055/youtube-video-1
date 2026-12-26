@@ -1,5 +1,7 @@
-import { SHOTS } from './shots.js';
-import { PARTS } from './parts.js';
+import { SHOTS as SHOTS_V1 } from './shots.js';
+import { PARTS as PARTS_V1 } from './parts.js';
+import { SHOTS as SHOTS_V3 } from './shots-v3.js';
+import { PARTS as PARTS_V3 } from './parts-v3.js';
 import { captions } from './lib/captions.js';
 import { clamp, timecode, fitStage } from './lib/util.js';
 import { build as buildImage } from './kinds/image.js';
@@ -24,8 +26,27 @@ const BUILDERS = {
   placeholder: buildPlaceholder,
 };
 
-const RENDER = new URLSearchParams(location.search).has('render');
-const DURATION = 1048.957;
+const CUTS = {
+  v3: {
+    shots: SHOTS_V3,
+    parts: PARTS_V3,
+    duration: 437.0808,
+    audio: './video%203%20audio.mp3',
+    transcript: 'src/data/transcripts/video%203%20audio.json',
+  },
+  v1: {
+    shots: SHOTS_V1,
+    parts: PARTS_V1,
+    duration: 1048.957,
+    audio: 'audio/master.m4a',
+    transcript: 'src/data/transcripts/full%20video%20audio.json',
+  },
+};
+
+const QUERY = new URLSearchParams(location.search);
+const RENDER = QUERY.has('render');
+const CUT = CUTS[QUERY.get('cut') || 'v3'] || CUTS.v3;
+const DURATION = CUT.duration;
 
 const stage = document.getElementById('stage');
 const scene = document.getElementById('scene');
@@ -50,7 +71,7 @@ function withGaps(shots, end) {
   return out.sort((a, b) => a.t0 - b.t0);
 }
 
-const TIMELINE = withGaps(SHOTS, DURATION);
+const TIMELINE = withGaps(CUT.shots, DURATION);
 
 function shotAt(t) {
   let lo = 0;
@@ -126,7 +147,7 @@ function overlay(t, shot) {
 
 function hud(t) {
   let label = '';
-  for (const part of PARTS) {
+  for (const part of CUT.parts) {
     if (part.t0 <= t) label = `${String(part.n).padStart(2, '0')} \u00b7 ${part.title}`;
   }
   if (tag.dataset.label !== label) {
@@ -175,11 +196,17 @@ async function boot() {
   fitPreview();
   window.addEventListener('resize', fitPreview);
 
-  const data = await fetch('src/data/transcripts/full%20video%20audio.json').then((r) => r.json());
+  const voice = document.getElementById('voice');
+  if (voice.getAttribute('src') !== CUT.audio) {
+    voice.src = CUT.audio;
+    voice.load();
+  }
+
+  const data = await fetch(CUT.transcript).then((r) => r.json());
   caps = captions(data.segments, capsRoot);
 
   const sources = new Set();
-  for (const s of SHOTS) {
+  for (const s of CUT.shots) {
     if (s.src) sources.add(`assets/plate/${s.src}.jpg`);
     for (const item of s.items || []) if (item.src) sources.add(`assets/logo/${item.src}.png`);
   }
@@ -224,7 +251,7 @@ function startPlayer() {
   let playing = false;
   let manual = Math.max(0, Number(new URLSearchParams(location.search).get('t') || 0));
 
-  const buttons = PARTS.map((part) => {
+  const buttons = CUT.parts.map((part) => {
     const b = document.createElement('button');
     b.textContent = `${part.n} \u00b7 ${part.short}`;
     b.title = `${timecode(part.t0)} \u2013 ${timecode(part.t1)}`;
@@ -238,7 +265,7 @@ function startPlayer() {
     setTime(t);
     scrub.value = String(Math.round(t * 10));
     clock.textContent = `${timecode(t)} / ${timecode(DURATION)}`;
-    const active = PARTS.findIndex((p) => t >= p.t0 && t < p.t1);
+    const active = CUT.parts.findIndex((p) => t >= p.t0 && t < p.t1);
     buttons.forEach((b, i) => b.classList.toggle('on', i === active));
   };
 
@@ -293,8 +320,8 @@ function startPlayer() {
     } else if (e.code === 'ArrowLeft') {
       seek(manual - 5);
     } else if (e.key === ']' || e.key === '[') {
-      const i = Math.max(0, PARTS.findIndex((p) => manual >= p.t0 && manual < p.t1));
-      seek(PARTS[Math.max(0, Math.min(PARTS.length - 1, i + (e.key === ']' ? 1 : -1)))].t0);
+      const i = Math.max(0, CUT.parts.findIndex((p) => manual >= p.t0 && manual < p.t1));
+      seek(CUT.parts[Math.max(0, Math.min(CUT.parts.length - 1, i + (e.key === ']' ? 1 : -1)))].t0);
     }
   });
 

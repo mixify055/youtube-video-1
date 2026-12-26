@@ -58,14 +58,21 @@ export function build(shot) {
       return { bar, value, item, i };
     });
     frame.appendChild(wrap);
+    let note = null;
+    if (shot.caption) {
+      note = el('div', 'bars-note');
+      rich(note, shot.caption);
+      frame.appendChild(note);
+    }
     parts.push((t) => {
       for (const b of bars) {
-        const at = shot.t0 + b.i * (shot.stagger ?? 0.14);
+        const at = b.item.at ?? shot.t0 + b.i * (shot.stagger ?? 0.14);
         const p = easeOutExpo(clamp(inv(at, at + 0.55, t)));
         const h = (b.item.value / max) * 100;
         b.bar.style.height = `${Math.max(h * p, 0.5).toFixed(2)}%`;
         b.value.style.opacity = p > 0.6 ? '1' : '0';
       }
+      if (note) reveal(note, easeOutExpo(clamp(inv(shot.capAt ?? shot.t0 + 0.6, (shot.capAt ?? shot.t0 + 0.6) + 0.5, t))));
     });
   }
 
@@ -76,12 +83,12 @@ export function build(shot) {
       row.appendChild(el('b', null, item.n));
       row.appendChild(el('span', null, item.text));
       wrap.appendChild(row);
-      return { row, i };
+      return { row, item, i };
     });
     frame.appendChild(wrap);
     parts.push((t) => {
       for (const r of rows) {
-        const at = shot.t0 + 0.1 + r.i * (shot.stagger ?? 0.42);
+        const at = r.item.at ?? shot.t0 + 0.1 + r.i * (shot.stagger ?? 0.42);
         reveal(r.row, easeOutExpo(clamp(inv(at, at + 0.5, t))));
       }
     });
@@ -100,7 +107,7 @@ export function build(shot) {
     frame.appendChild(wrap);
     parts.push((t) => {
       for (const r of rows) {
-        const at = shot.t0 + 0.1 + r.i * (shot.stagger ?? 0.5);
+        const at = r.item.at ?? shot.t0 + 0.1 + r.i * (shot.stagger ?? 0.5);
         const p = easeOut(clamp(inv(at, at + 0.55, t)));
         r.b.textContent = nf(Math.round(lerp(0, r.item.value, p)));
         reveal(r.b.parentElement, p);
@@ -113,12 +120,12 @@ export function build(shot) {
     const chips = (shot.items || []).map((item, i) => {
       const chip = el('div', `chip${item.hot ? ' hot' : ''}`, item.text);
       wrap.appendChild(chip);
-      return { chip, i };
+      return { chip, item, i };
     });
     frame.appendChild(wrap);
     parts.push((t) => {
       for (const c of chips) {
-        const at = shot.t0 + 0.1 + c.i * (shot.stagger ?? 0.7);
+        const at = c.item.at ?? shot.t0 + 0.1 + c.i * (shot.stagger ?? 0.7);
         const p = easeOutExpo(clamp(inv(at, at + 0.4, t)));
         c.chip.style.opacity = p.toFixed(3);
         c.chip.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px) scale(${(0.9 + 0.1 * p).toFixed(3)})`;
@@ -133,12 +140,12 @@ export function build(shot) {
       row.appendChild(el('span', null, item.label));
       row.appendChild(el('b', null, item.value));
       wrap.appendChild(row);
-      return { row, i };
+      return { row, item, i };
     });
     frame.appendChild(wrap);
     parts.push((t) => {
       for (const r of rows) {
-        const at = shot.t0 + 0.1 + r.i * (shot.stagger ?? 0.3);
+        const at = r.item.at ?? shot.t0 + 0.1 + r.i * (shot.stagger ?? 0.3);
         reveal(r.row, easeOutExpo(clamp(inv(at, at + 0.4, t))));
       }
     });
