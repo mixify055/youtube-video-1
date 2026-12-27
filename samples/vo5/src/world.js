@@ -1543,10 +1543,12 @@ export function createWorld(renderer) {
           if (need - depth > back) back = need - depth;
         }
       }
-      acc += w * Math.min(40, Math.max(0, back));
+      // the farthest any requested group needs; the weight ramps it in smoothly
+      const needBack = w * Math.min(40, Math.max(0, back));
+      if (needBack > acc) acc = needBack;
       wsum += w;
     }
-    if (wsum > 0 && acc > 0.001) camera.position.addScaledVector(_fwd, -(acc / wsum));
+    if (wsum > 0 && acc > 0.001) camera.position.addScaledVector(_fwd, -acc);
   }
 
   // the boxes the shots keep in frame

@@ -37,7 +37,7 @@ const DUCK = Number(flag('duck', 0.42));
 const SR = 48000;
 const N = Math.round(SR * DUR);
 const SFX_DB_BELOW_VOICE = 9;
-const MUSIC_DB_BELOW_VOICE = 13;
+const MUSIC_DB_BELOW_VOICE = 11;
 
 let seed = 20261214;
 const rnd = () => {

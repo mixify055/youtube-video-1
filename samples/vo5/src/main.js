@@ -12,6 +12,9 @@ import * as K from './kit.js';
 import { DURATION, beatAt } from './script.js';
 import { Film } from './film.js';
 import { createWorld } from './world.js';
+import { VoOverlay } from './vooverlay.js';
+import { VO_WORDS } from './vowords.js';
+import { VO_ENV } from './voenv.js';
 
 const { clamp } = K;
 const QUERY = new URLSearchParams(location.search);
@@ -27,6 +30,8 @@ const grainEl = document.getElementById('grain');
 grainEl.style.backgroundImage = `url(${K.grainTile()})`;
 const boardEl = document.getElementById('board');
 const film = new Film(boardEl, flashEl);
+const voEl = document.getElementById('vo');
+const voOverlay = new VoOverlay(voEl, VO_WORDS, VO_ENV);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -89,6 +94,7 @@ function setTime(t) {
   const gx = (frame * 53 + 17) % 192;
   const gy = (frame * 97 + 41) % 192;
   grainEl.style.backgroundPosition = `${-gx}px ${-gy}px`;
+  voOverlay.draw(tt);
 }
 
 /* ───────────────────────── offline capture ───────────────────────── */
@@ -146,6 +152,7 @@ window.__captureFrame = (t, q = 0.9) => {
   capCtx.globalCompositeOperation = 'source-over';
   capCtx.globalAlpha = 1;
   capCtx.drawImage(capVig, 0, 0);
+  capCtx.drawImage(voEl, 0, 0, 1920, 1080);
   const f = parseFloat(flashEl.style.opacity || '0');
   if (f > 0.002) {
     capCtx.globalCompositeOperation = 'screen';

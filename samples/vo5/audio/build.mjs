@@ -1,13 +1,15 @@
 /**
  * Builds the soundtrack for video 5 (11:55):
- * the complete ElevenLabs VO (assets/audio/v5-vo.mp3) + synthesized sound
- * design hit-synced to the beat sheet in src/script.js — 2D board beats and
- * the 3D Feature Factory shots alike.
+ * the complete ElevenLabs VO (assets/audio/v5-vo.mp3) + an original synthesized
+ * score (one harmonic bed per act, split into sub-beds) + sound design
+ * hit-synced to the beat sheet in src/script.js — 2D board beats and the 3D
+ * Feature Factory shots alike.
  *
  *   node samples/vo5/audio/build.mjs        # full film → audio/full-mix.m4a
  *
+ * Knobs: --music-gain, --duck, --cut <seconds>
  * The SFX bus is measured against the voice and mixed ~9 dB under active
- * speech so effects sit behind the narrator instead of on top of him.
+ * speech; the score sits ~13 dB under it and ducks further while he speaks.
  */
 
 import fs from 'node:fs';
@@ -35,6 +37,9 @@ const OUT = path.join(HERE, CUT ? 'sample-mix.m4a' : 'full-mix.m4a');
 const SR = 48000;
 const N = Math.round(SR * DUR);
 const SFX_DB_BELOW_VOICE = 9; // how far the SFX bus sits under active speech
+const MUSIC_DB_BELOW_VOICE = 11; // how far the score sits under active speech
+const MUSIC_GAIN = Number(flag('music-gain', 1));
+const DUCK = Number(flag('duck', 0.42));
 
 let seed = 20261227;
 const rnd = () => {
@@ -611,7 +616,151 @@ for (const b of BEATS) {
   cuesFor(b);
 }
 
-/* ───────────── balance SFX bus against active speech ───────────── */
+/* ═════════════════════════ SCORE (original music bed) ═════════════════════════ */
+
+/* Per-act harmonic beds: root + chord ratios + energy. Long acts are split
+   into sub-beds so each one changes key and pulse instead of looping a chord. */
+const SCORE = [
+  { t0: 0, t1: 92.2, root: 55.0, chord: [1, 1.189, 1.498, 2.0], bpm: 84, drums: 0.0, arp: 0.2, pad: 1.0, air: 0.9 },
+  { t0: 92.2, t1: 160.4, root: 58.27, chord: [1, 1.26, 1.498, 1.782], bpm: 90, drums: 0.42, arp: 0.32, pad: 0.95, air: 0.5 },
+  { t0: 160.4, t1: 222.0, root: 61.74, chord: [1, 1.189, 1.498, 1.888], bpm: 94, drums: 0.55, arp: 0.42, pad: 0.9, air: 0.4 },
+  { t0: 222.0, t1: 300.0, root: 51.91, chord: [1, 1.26, 1.414, 1.782], bpm: 92, drums: 0.62, arp: 0.46, pad: 0.95, air: 0.45 },
+  { t0: 300.0, t1: 362.0, root: 65.41, chord: [1, 1.189, 1.498, 2.0], bpm: 96, drums: 0.7, arp: 0.52, pad: 0.9, air: 0.3 },
+  { t0: 362.0, t1: 423.1, root: 49.0, chord: [1, 1.26, 1.498, 1.888], bpm: 98, drums: 0.78, arp: 0.58, pad: 0.95, air: 0.25 },
+  { t0: 423.1, t1: 510.9, root: 65.41, chord: [1, 1.26, 1.498, 2.0], bpm: 100, drums: 0.84, arp: 0.64, pad: 0.9, air: 0.22 },
+  { t0: 510.9, t1: 620.0, root: 55.0, chord: [1, 1.26, 1.498, 2.0], bpm: 96, drums: 0.78, arp: 0.58, pad: 1.0, air: 0.35 },
+  { t0: 620.0, t1: DURATION, root: 61.74, chord: [1, 1.189, 1.498, 2.0], bpm: 92, drums: 0.6, arp: 0.5, pad: 1.1, air: 0.5 },
+];
+
+const ML = new Float32Array(N);
+const MR = new Float32Array(N);
+function mwrite(t0, dur, fn) {
+  if (t0 >= DUR) return;
+  const i0 = Math.max(0, Math.round(t0 * SR));
+  const i1 = Math.min(N, Math.round((t0 + dur) * SR));
+  for (let i = i0; i < i1; i++) {
+    const t = (i - i0) / SR;
+    const [l, r] = fn(t, dur);
+    ML[i] += l;
+    MR[i] += r;
+  }
+}
+function mpad(t0, dur, freqs, gain, attack = 1.4, release = 1.6) {
+  mwrite(t0, dur, (t) => {
+    const env = Math.min(1, t / attack) * Math.min(1, (dur - t) / release);
+    const lfo = 0.85 + 0.15 * Math.sin(2 * Math.PI * 0.07 * t);
+    let sl = 0;
+    let sr = 0;
+    freqs.forEach((f, i) => {
+      const det = 1 + (i % 2 ? 0.004 : -0.004);
+      const v = Math.sin(2 * Math.PI * f * det * t) + 0.22 * Math.sin(2 * Math.PI * f * 2 * t) + 0.1 * Math.sin(2 * Math.PI * f * 3 * t);
+      if (i % 2) sr += v;
+      else sl += v;
+    });
+    const g = (env * lfo * gain) / freqs.length;
+    return [sl * g, sr * g];
+  });
+}
+function mbass(t0, dur, f, gain) {
+  mwrite(t0, dur, (t) => {
+    const env = Math.min(1, t / 0.012) * Math.exp(-t / (dur * 0.55));
+    const s = Math.sin(2 * Math.PI * f * t) * env * gain;
+    return [s, s];
+  });
+}
+function mkick(t0, gain) {
+  mwrite(t0, 0.3, (t) => {
+    const f = 52 + 70 * Math.exp(-t * 32);
+    const env = Math.exp(-t / 0.09) * Math.min(1, t / 0.002);
+    const s = Math.sin(2 * Math.PI * f * t) * env * gain;
+    return [s, s];
+  });
+}
+function mrim(t0, gain, pan = 0.2) {
+  const [gl, gr] = panGains(pan);
+  let lp = 0;
+  let bp = 0;
+  mwrite(t0, 0.08, (t) => {
+    const fc = 2 * Math.sin((Math.PI * 6200) / SR);
+    const x = rr(-1, 1);
+    bp += fc * (x - lp - 0.9 * bp);
+    lp += fc * bp;
+    const env = Math.exp(-t / 0.018);
+    const s = bp * env * gain;
+    return [s * gl, s * gr];
+  });
+}
+function mpluck(t0, f, gain, pan = 0) {
+  const [gl, gr] = panGains(pan);
+  mwrite(t0, 0.5, (t) => {
+    const env = Math.exp(-t / 0.11) * Math.min(1, t / 0.004);
+    const s = (Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2 * t) + 0.12 * Math.sin(2 * Math.PI * f * 3 * t)) * env * gain;
+    return [s * gl, s * gr];
+  });
+}
+function mswell(t0, dur, f0, f1, gain) {
+  let lp = 0;
+  let bp = 0;
+  mwrite(t0, dur, (t) => {
+    const k = t / dur;
+    const f = f0 + (f1 - f0) * k * k;
+    const fc = 2 * Math.sin((Math.PI * Math.min(f, SR * 0.4)) / SR);
+    const x = rr(-1, 1);
+    bp += fc * (x - lp - 1.2 * bp);
+    lp += fc * bp;
+    const env = Math.pow(k, 2.2) * Math.min(1, (dur - t) / 0.25) * gain;
+    return [bp * env, bp * env * 0.92];
+  });
+}
+
+for (const sc of SCORE) {
+  const a = Math.max(0, sc.t0);
+  const b = Math.min(DUR, sc.t1);
+  if (b - a < 1) continue;
+  // pad chords: change every 2 bars, walking through I – IV – V – vi
+  const bar = (60 / sc.bpm) * 4;
+  const chordRoots = [1, 4 / 3, 2 / 3, 1.5];
+  let ci = 0;
+  for (let t = a; t < b - 0.2; t += bar * 2, ci++) {
+    const dur = Math.min(bar * 2 + 1.2, b - t + 1.0);
+    const cr = sc.root * chordRoots[ci % chordRoots.length];
+    const freqs = sc.chord.map((r) => cr * r);
+    mpad(t - 0.6, dur, [freqs[0] * 2, freqs[1] * 2, freqs[2] * 2, freqs[3] * 2], 0.085 * sc.pad);
+  }
+  // pulse grid
+  const beat = 60 / sc.bpm;
+  let step = 0;
+  for (let t = a + 0.2; t < b - 0.05; t += beat / 2, step++) {
+    const cr = sc.root * chordRoots[Math.floor((t - a) / (bar * 2)) % chordRoots.length];
+    const onBeat = step % 4 === 0;
+    const half = step % 4 === 2;
+    if (sc.drums > 0) {
+      if (onBeat) mkick(t, 0.2 * sc.drums);
+      if (half) mrim(t, 0.05 * sc.drums, step % 8 === 2 ? 0.25 : -0.25);
+      if (step % 8 === 0) mbass(t, beat * 1.6, cr, 0.14 * sc.drums + 0.04);
+      if (step % 8 === 5) mbass(t, beat * 0.9, cr * 1.5, 0.08 * sc.drums);
+    }
+    if (sc.arp > 0) {
+      const pattern = [1, 1.5, 2, 1.5, 1.26, 1.5, 2, 3];
+      const note = cr * 4 * pattern[step % 8];
+      mpluck(t, note, sc.arp * 0.055 * (step % 2 === 0 ? 1 : 0.62), step % 2 ? 0.3 : -0.3);
+    }
+  }
+  // air / tension bed
+  if (sc.air > 0) {
+    mswell(a - 1.5, Math.min(14, b - a), 180, 900, 0.02 * sc.air);
+    for (let t = a + 24; t < b - 6; t += 32) mswell(t - 4, 6, 220, 1400, 0.018 * sc.air);
+  }
+}
+// sub-bed landings: a low impact + reverse swell into each new key
+for (const sc of SCORE.slice(1)) {
+  if (sc.t0 >= DUR) break;
+  mswell(sc.t0 - 2.4, 2.4, 240, 2400, 0.05);
+  mkick(sc.t0, 0.3);
+  mpad(sc.t0, 3.2, [sc.root * 2, sc.root * 2 * 1.5, sc.root * 4], 0.09, 0.05, 2.4);
+}
+
+/* ───────────── balance SFX + score buses against active speech ───────────── */
 
 const VO_GAIN = 0.92;
 let voActive = 0;
@@ -644,6 +793,35 @@ const sfxGain = sfxRms > 1e-6 ? targetSfxRms / sfxRms : 1;
 const oldDb = 20 * Math.log10((voRms * VO_GAIN) / Math.max(1e-6, sfxRms));
 console.log(`speech RMS ${voRms.toFixed(4)} | sfx RMS ${sfxRms.toFixed(4)} → bus gain ${sfxGain.toFixed(3)} (was ${oldDb.toFixed(1)} dB under speech, now ${SFX_DB_BELOW_VOICE} dB)`);
 
+let musicActive = 0;
+let musicCount = 0;
+for (let i = 0; i < N; i++) {
+  const m = (ML[i] + MR[i]) * 0.5;
+  if (Math.abs(m) > 0.004) {
+    musicActive += m * m;
+    musicCount++;
+  }
+}
+const musicRms = Math.sqrt(musicActive / Math.max(1, musicCount));
+const targetMusicRms = voRms * VO_GAIN * Math.pow(10, -MUSIC_DB_BELOW_VOICE / 20);
+const musicGain = (musicRms > 1e-6 ? targetMusicRms / musicRms : 1) * MUSIC_GAIN;
+console.log(`score RMS ${musicRms.toFixed(4)} → bus gain ${musicGain.toFixed(3)} (${MUSIC_DB_BELOW_VOICE} dB under speech, ducks to ${(1 - DUCK).toFixed(2)})`);
+
+/* ───────────── sidechain envelope from the voice ───────────── */
+
+const env = new Float32Array(N);
+{
+  let e = 0;
+  const att = 1 - Math.exp(-1 / (0.03 * SR));
+  const rel = 1 - Math.exp(-1 / (0.22 * SR));
+  for (let i = 0; i < N; i++) {
+    const m = i < frames ? Math.abs((vo[i * 2] + vo[i * 2 + 1]) * 0.5) : 0;
+    const target = Math.min(1, m * 9);
+    e += (target > e ? att : rel) * (target - e);
+    env[i] = e;
+  }
+}
+
 /* ───────────── final mix + wav ───────────── */
 
 const L = new Float32Array(N);
@@ -655,8 +833,10 @@ for (let i = 0; i < N; i++) {
   const o = i * 2;
   const vl = i < frames ? vo[o] : 0;
   const vr = i < frames ? vo[o + 1] : 0;
-  L[i] = vl * g + SL[i] * sfxGain;
-  R[i] = vr * g + SR_[i] * sfxGain;
+  const duckM = 1 - DUCK * env[i];
+  const duckS = 1 - DUCK * 0.55 * env[i];
+  L[i] = vl * g + SL[i] * sfxGain * duckS + ML[i] * musicGain * duckM;
+  R[i] = vr * g + SR_[i] * sfxGain * duckS + MR[i] * musicGain * duckM;
 }
 
 let peak = 0;

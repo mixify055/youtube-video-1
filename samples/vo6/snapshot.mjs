@@ -1,14 +1,14 @@
 /** PNG stills for review: node samples/vo6/snapshot.mjs 3 12 30.5 */
 
 import fs from 'node:fs';
-import { chromium } from 'playwright';
+import { launchBrowser } from '../browser.mjs';
 
 const times = process.argv.slice(2).map(Number).filter((n) => !Number.isNaN(n));
 const outDir = process.env.SNAP_DIR || '/tmp/frames';
 const port = process.env.SNAP_PORT || 12030;
 fs.mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--force-color-profile=srgb', '--font-render-hinting=none'] });
+const browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(0);
 

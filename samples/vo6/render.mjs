@@ -17,7 +17,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchBrowser } from '../browser.mjs';
 import ffmpegBin from '@ffmpeg-installer/ffmpeg';
 import { DURATION as FULL_DURATION } from './src/script.js';
 
@@ -73,7 +73,7 @@ function ffmpegArgs(outFile, videoOnly) {
 }
 
 async function renderRange(f0, f1, outFile, videoOnly) {
-  const browser = await chromium.launch({ args: ['--force-color-profile=srgb', '--font-render-hinting=none'] });
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(0);
   const errors = [];
