@@ -3,6 +3,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as K from './kit.js';
 import * as UI from './ui.js';
+import { DURATION, INTRO } from './script.js';
+import { Film } from './film.js';
 
 const { clamp, lerp, span, sat, ease, pulse, smooth, spring, rng } = K;
 
@@ -14,7 +16,7 @@ const RENDER = new URLSearchParams(location.search).has('render');
  * …I'm going to be rich by Tuesday?").
  */
 const TL = {
-  duration: 16.3,
+  duration: DURATION,
   s2: 3.05, // "When was the last time you opened an AI coding tool,"
   s3: 6.35, // "typed three sentences, watched an entire dark mode dashboard…"
   s4: 12.35, // "and genuinely thought, I'm going to be rich by Tuesday?"
@@ -46,6 +48,8 @@ const stage = document.getElementById('stage');
 const flashEl = document.getElementById('flash');
 const grainEl = document.getElementById('grain');
 grainEl.style.backgroundImage = `url(${K.grainTile()})`;
+const boardEl = document.getElementById('board');
+const film = new Film(boardEl, flashEl);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1139,6 +1143,13 @@ function hideAll() {
 }
 
 function setTime(t) {
+  if (t >= INTRO.end) {
+    // full-film section: 2D boards on their own canvas over the WebGL stage
+    boardEl.style.display = 'block';
+    film.draw(t);
+    return;
+  }
+  boardEl.style.display = 'none';
   hideAll();
   setCamera(t);
   if (t < TL.s2) shot1(t);
@@ -1170,6 +1181,74 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 
+/* ───────────────────────── offline frame capture ───────────────────────── */
+
+let capCv = null;
+let capCtx = null;
+let capGrain = null;
+let capVig = null;
+
+async function initCapture() {
+  capCv = document.createElement('canvas');
+  capCv.width = 1920;
+  capCv.height = 1080;
+  capCtx = capCv.getContext('2d');
+
+  const img = new Image();
+  img.src = K.grainTile();
+  await img.decode();
+  capGrain = capCtx.createPattern(img, 'repeat');
+
+  // same vignette as the CSS overlay, pre-rendered once
+  capVig = document.createElement('canvas');
+  capVig.width = 1920;
+  capVig.height = 1080;
+  const v = capVig.getContext('2d');
+  v.save();
+  v.translate(960, 1080 * 0.46);
+  v.scale(1920 * 1.2, 1080 * 0.95);
+  const rg = v.createRadialGradient(0, 0, 0, 0, 0, 1);
+  rg.addColorStop(0.52, 'rgba(0,0,0,0)');
+  rg.addColorStop(0.88, 'rgba(0,0,0,0.55)');
+  rg.addColorStop(1, 'rgba(0,0,0,0.82)');
+  v.fillStyle = rg;
+  v.fillRect(-2, -2, 4, 4);
+  v.restore();
+  const lg = v.createLinearGradient(0, 0, 0, 1080);
+  lg.addColorStop(0, 'rgba(4,6,14,0.25)');
+  lg.addColorStop(0.22, 'rgba(0,0,0,0)');
+  lg.addColorStop(0.8, 'rgba(0,0,0,0)');
+  lg.addColorStop(1, 'rgba(0,0,0,0.35)');
+  v.fillStyle = lg;
+  v.fillRect(0, 0, 1920, 1080);
+}
+
+/** Composite the current frame (WebGL or board) + grain + vignette + flash → base64 JPEG. */
+window.__captureFrame = (t, q = 0.9) => {
+  setTime(t);
+  const src = t >= INTRO.end ? boardEl : canvas;
+  capCtx.globalAlpha = 1;
+  capCtx.globalCompositeOperation = 'source-over';
+  capCtx.drawImage(src, 0, 0, 1920, 1080);
+  capCtx.globalCompositeOperation = 'overlay';
+  capCtx.globalAlpha = 0.16;
+  capCtx.fillStyle = capGrain;
+  capCtx.fillRect(0, 0, 1920, 1080);
+  capCtx.globalCompositeOperation = 'source-over';
+  capCtx.globalAlpha = 1;
+  capCtx.drawImage(capVig, 0, 0);
+  const f = parseFloat(flashEl.style.opacity || '0');
+  if (f > 0.002) {
+    capCtx.globalCompositeOperation = 'screen';
+    capCtx.globalAlpha = Math.min(1, f);
+    capCtx.fillStyle = flashEl.style.background || '#dfe6ff';
+    capCtx.fillRect(0, 0, 1920, 1080);
+    capCtx.globalAlpha = 1;
+    capCtx.globalCompositeOperation = 'source-over';
+  }
+  return capCv.toDataURL('image/jpeg', q).slice(23);
+};
+
 /* ───────────────────────── boot + player ───────────────────────── */
 
 async function boot() {
@@ -1194,6 +1273,7 @@ async function boot() {
   });
 
   setTime(0);
+  await initCapture();
 
   window.__duration = TL.duration;
   window.__renderFrame = (t) => {
@@ -1206,7 +1286,7 @@ async function boot() {
   if (RENDER) return;
 
   /* interactive player */
-  const audio = new Audio('./audio/sample-mix.m4a');
+  const audio = new Audio('./audio/full-mix.m4a');
   audio.preload = 'auto';
   const playBtn = document.getElementById('play');
   const playIcon = document.getElementById('playIcon');

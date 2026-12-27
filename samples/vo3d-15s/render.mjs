@@ -1,13 +1,16 @@
 /**
- * Frame-by-frame MP4 render for the voiceover-driven 3D sample.
+ * Frame-by-frame MP4 render for the full voiceover-driven film (10:23).
  *
- * The page is a pure function of time: seek -> screenshot -> ffmpeg.
- * The timeline is split across worker processes, then the segments are
- * concatenated and the soundtrack is muxed once.
+ * The page is a pure function of time: seek → capture frame → ffmpeg. Frames
+ * are captured inside the page (canvas → JPEG) and piped straight into x264,
+ * which is far faster than screenshotting the browser. The timeline is split
+ * across worker processes, then segments are concatenated and the soundtrack
+ * is muxed once.
  *
- *   node samples/vo3d-15s/render.mjs                 # full 16.3 s, 1080p30
- *   node samples/vo3d-15s/render.mjs --workers 4
- *   node samples/vo3d-15s/render.mjs --from 6 --to 12 --out samples/vo3d-15s/out/test.mp4
+ *   node samples/vo3d-15s/render.mjs                          # full film, 1080p30
+ *   node samples/vo3d-15s/render.mjs --workers 3
+ *   node samples/vo3d-15s/render.mjs --from 160 --to 190 --out samples/vo3d-15s/out/clip.mp4
+ *   node samples/vo3d-15s/render.mjs --shot                   # fallback: playwright screenshots
  */
 
 import path from 'node:path';
@@ -16,6 +19,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import ffmpegBin from '@ffmpeg-installer/ffmpeg';
+import { DURATION as FULL_DURATION, INTRO } from './src/script.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FF = ffmpegBin.path;
@@ -27,14 +31,16 @@ const flag = (name, fallback) => {
 const num = (name, fallback) => Number(flag(name, fallback));
 
 const FPS = num('fps', 30);
-const DURATION = 16.3;
-const CRF = num('crf', 17);
+const DURATION = num('duration', FULL_DURATION);
+const CRF = num('crf', 21);
 const PRESET = flag('preset', 'medium');
 const PORT = num('port', 12010);
+const QUALITY = num('quality', 0.9);
+const SHOT = argv.includes('--shot');
 const outArg = flag('out', null);
-const OUT = outArg ? path.resolve(process.cwd(), outArg) : path.join(HERE, 'out/vo3d-sample-16s.mp4');
-const AUDIO = path.join(HERE, 'audio/sample-mix.m4a');
-const WORKERS = Math.max(1, num('workers', 4));
+const OUT = outArg ? path.resolve(process.cwd(), outArg) : path.join(HERE, 'out/vo3d-full-1080p.mp4');
+const AUDIO = path.resolve(HERE, flag('audio', 'audio/full-mix.m4a'));
+const WORKERS = Math.max(1, num('workers', 3));
 const SEG = argv.includes('--segment');
 const SEG_INDEX = num('segment', 0);
 const SEG_COUNT = num('segments', 1);
@@ -75,6 +81,8 @@ async function renderRange(f0, f1, outFile, videoOnly) {
   await page.waitForFunction(() => window.__ready === true || window.__error, { timeout: 180000 });
   const bootErr = await page.evaluate(() => window.__error || null);
   if (bootErr) throw new Error(`page failed to boot: ${bootErr}`);
+  const hasCap = await page.evaluate(() => typeof window.__captureFrame === 'function');
+  const useCap = hasCap && !SHOT;
 
   const ff = spawn(FF, ffmpegArgs(outFile, videoOnly), { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((resolve, reject) => {
@@ -86,12 +94,20 @@ async function renderRange(f0, f1, outFile, videoOnly) {
   const total = f1 - f0;
   const started = Date.now();
   for (let f = f0; f < f1; f++) {
-    await page.evaluate((t) => window.__renderFrame(t), f / FPS);
-    const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
+    let buf;
+    if (useCap) {
+      const b64 = await page.evaluate(([t, q]) => window.__captureFrame(t, q), [f / FPS, QUALITY]);
+      buf = Buffer.from(b64, 'base64');
+    } else {
+      await page.evaluate((t) => window.__renderFrame(t), f / FPS);
+      buf = await page.screenshot({ type: 'jpeg', quality: 95 });
+    }
     await write(buf);
-    if (SEG && (f - f0) % 20 === 0) {
-      const rate = (f - f0 + 1) / ((Date.now() - started) / 1000);
-      console.log(`[seg ${SEG_INDEX}] ${f - f0 + 1}/${total}  ${rate.toFixed(2)} fps`);
+    if (SEG && (f - f0) % 160 === 0) {
+      const elapsed = (Date.now() - started) / 1000;
+      const rate = (f - f0 + 1) / Math.max(0.001, elapsed);
+      const eta = (total - (f - f0 + 1)) / Math.max(0.001, rate);
+      console.log(`[seg ${SEG_INDEX}] ${f - f0 + 1}/${total}  ${rate.toFixed(2)} fps  eta ${Math.round(eta)}s  (${(f / FPS).toFixed(0)}s of film)`);
     }
   }
   ff.stdin.end();
@@ -107,7 +123,7 @@ if (SEG) {
   const f0 = firstFrame + SEG_INDEX * per;
   const f1 = Math.min(lastFrame, f0 + per);
   const out = path.join(TMP, `seg-${String(SEG_INDEX).padStart(2, '0')}.mp4`);
-  await renderRange(f0, f1, out, true);
+  if (f1 > f0) await renderRange(f0, f1, out, true);
   console.log(`[seg ${SEG_INDEX}] done frames ${f0}..${f1 - 1}`);
   process.exit(0);
 }
@@ -121,7 +137,7 @@ if (WORKERS === 1) {
   const started = Date.now();
   const kids = [];
   for (let i = 0; i < WORKERS; i++) {
-    const args = [self, '--segment', String(i), '--segments', String(WORKERS), '--fps', String(FPS), '--port', String(PORT), '--from', String(FROM), '--to', String(TO), '--segment'];
+    const args = [self, '--segment', String(i), '--segments', String(WORKERS), '--fps', String(FPS), '--port', String(PORT), '--from', String(FROM), '--to', String(TO), '--quality', String(QUALITY), ...(SHOT ? ['--shot'] : [])];
     kids.push(new Promise((resolve, reject) => {
       const p = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
       p.stdout.on('data', (d) => process.stdout.write(d));
@@ -137,13 +153,18 @@ if (WORKERS === 1) {
 
   const ss = firstFrame / FPS;
   const to = lastFrame / FPS;
+  const dur = to - ss;
+  // workers may have produced empty segments if the range is shorter than the worker count
+  const existing = lines.filter((_, i) => fs.existsSync(path.join(TMP, `seg-${String(i).padStart(2, '0')}.mp4`)) && fs.statSync(path.join(TMP, `seg-${String(i).padStart(2, '0')}.mp4`)).size > 0);
+  fs.writeFileSync(list, existing.join('\n'));
+
   execFileSync(FF, [
     '-hide_banner', '-loglevel', 'error', '-y',
     '-f', 'concat', '-safe', '0', '-i', list,
-    '-ss', String(ss), '-t', String(to - ss), '-i', AUDIO,
+    '-ss', String(ss), '-t', String(dur), '-i', AUDIO,
     '-map', '0:v:0', '-map', '1:a:0',
     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
-    '-t', String(to - ss),
+    '-t', String(dur),
     '-movflags', '+faststart',
     OUT,
   ], { stdio: 'inherit' });
@@ -151,5 +172,6 @@ if (WORKERS === 1) {
   for (const f of fs.readdirSync(TMP)) fs.rmSync(path.join(TMP, f));
   const mins = ((Date.now() - started) / 60000).toFixed(1);
   const mb = (fs.statSync(OUT).size / 1e6).toFixed(1);
-  console.log(`done in ${mins} min -> ${path.relative(HERE, OUT)} (${mb} MB)`);
+  console.log(`done in ${mins} min -> ${path.relative(HERE, OUT)} (${mb} MB, ${dur.toFixed(1)} s)`);
 }
+void INTRO;
