@@ -15,3 +15,7 @@ samples/vo3d-15s/audio/.mix/
 # v5 render scratch
 samples/vo5/audio/.mix/
 samples/vo5/out/
+
+# v6 render scratch
+samples/vo6/audio/.mix/
+samples/vo6/out/
