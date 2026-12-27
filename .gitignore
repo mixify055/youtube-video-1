@@ -8,3 +8,6 @@ frames/
 # never commit GitHub 2FA recovery codes
 github-recovery-codes.txt
 *.txt.bak
+
+# voiceover sample scratch
+samples/vo3d-15s/audio/.mix/
