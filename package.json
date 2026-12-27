@@ -4,6 +4,8 @@
   "description": "Code-driven open-world visuals for the \"looks clean, bro\" voiceover",
   "scripts": {
     "serve": "node tools/serve.mjs 12000",
+    "library": "node tools/library.mjs",
+    "mix": "node tools/audio/mix.mjs",
     "snapshot": "node tools/snapshot.mjs",
     "render": "node tools/render.mjs",
     "render:preview": "node tools/render.mjs --seconds 60 --out preview.mp4",
@@ -16,5 +18,8 @@
     "@ffprobe-installer/ffprobe": "^2.1.2",
     "playwright": "^1.66.1"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "three": "^0.188.0"
+  }
 }

@@ -26,8 +26,18 @@ const FPS = num('fps', 30);
 const FROM = num('from', 0);
 const SECONDS = num('seconds', 0);
 const SCALE = num('scale', 1);
-const AUDIO = 'audio/master.m4a';
-const OUT = path.join('out', flag('out', 'looks-clean-bro.mp4'));
+// CRF/preset: defaults are the archival master; --crf 26 --preset medium makes a
+// share-sized cut without a second-generation transcode.
+const CRF = num('crf', SCALE < 1 ? 26 : 18);
+const PRESET = flag('preset', SCALE < 1 ? 'veryfast' : 'slow');
+const CUT = flag('cut', 'v3');
+// v3 carries the mastered soundtrack (narration + score + foley); v1 keeps its
+// original voice master.
+const AUDIO = flag('audio', CUT === 'v3' ? 'assets/audio/v3-mix.m4a' : 'audio/master.m4a');
+const OUT = path.join('out', flag('out', `looks-clean-bro${CUT === 'v3' ? '-v3' : ''}.mp4`));
+// Segments for a parallel render carry no audio; the soundtrack is muxed once
+// over the concatenated video, so joins stay sample-exact.
+const VIDEO_ONLY = argv.includes('--video-only');
 const PORT = num('port', 12000);
 const VW = Math.round(1920 * SCALE);
 const VH = Math.round(1080 * SCALE);
@@ -42,7 +52,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-await page.goto(`http://localhost:${PORT}/?render=1${SCALE !== 1 ? `&scale=${SCALE}` : ''}`, { waitUntil: 'load' });
+await page.goto(`http://localhost:${PORT}/v3.html?render=1${CUT !== 'v3' ? `&cut=${CUT}` : ''}${SCALE !== 1 ? `&scale=${SCALE}` : ''}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready === true);
 
 const duration = await page.evaluate(() => window.__duration);
@@ -52,14 +62,14 @@ const total = Math.max(1, Math.round((end - FROM) * FPS));
 const ffmpeg = spawn(ffmpegBin.path, [
   '-hide_banner', '-loglevel', 'error', '-y',
   '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
-  '-ss', String(FROM), '-i', AUDIO,
-  '-map', '0:v:0', '-map', '1:a:0',
-  '-c:v', 'libx264', '-preset', SCALE < 1 ? 'veryfast' : 'slow', '-crf', SCALE < 1 ? '26' : '18',
+  ...(VIDEO_ONLY ? [] : ['-ss', String(FROM), '-i', AUDIO]),
+  '-map', '0:v:0', ...(VIDEO_ONLY ? [] : ['-map', '1:a:0']),
+  '-c:v', 'libx264', '-preset', PRESET, '-crf', String(CRF),
   '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.2',
   '-g', String(FPS * 2), '-keyint_min', String(FPS),
-  '-c:a', 'aac', '-b:a', '192k',
+  ...(VIDEO_ONLY ? ['-an'] : ['-c:a', 'aac', '-b:a', '192k']),
   '-movflags', '+faststart',
-  '-shortest',
+  ...(VIDEO_ONLY ? [] : ['-shortest']),
   OUT,
 ], { stdio: ['pipe', 'inherit', 'inherit'] });
 

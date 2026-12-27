@@ -1,7 +1,8 @@
-import { el } from './util.js';
+import { el, clamp } from './util.js';
 
 const MAX_CHARS = 30;
 const MAX_WORDS = 7;
+const HOT = /(\d|%|\$|\u20ac|\u00a3)|^[A-Z]{2,}[!).,?]*$/;
 
 /** Split word-timed segments into caption pages that fit one or two lines. */
 function paginate(segments) {
@@ -42,7 +43,8 @@ export function captions(segments, root) {
   function mount(page) {
     root.textContent = '';
     spans = page.words.map((w) => {
-      const s = el('span', 'w', w.text);
+      // numbers, money and shouted words carry the argument, so they get the accent
+      const s = el('span', HOT.test(w.text) ? 'w hot' : 'w', w.text);
       root.appendChild(s);
       root.appendChild(document.createTextNode(' '));
       return s;
@@ -91,6 +93,13 @@ export function captions(segments, root) {
         const on = k === active;
         const cls = spans[k].classList;
         if (on !== cls.contains('on')) cls.toggle('on', on);
+        if (on) {
+          // the word lands slightly oversized and settles under its own syllable
+          const p = clamp((t - words[k].s) / 0.16);
+          spans[k].style.transform = `scale(${(1 + 0.08 * (1 - p)).toFixed(3)}) translateY(${(-2 * (1 - p)).toFixed(2)}px)`;
+        } else if (spans[k].style.transform) {
+          spans[k].style.transform = '';
+        }
       }
     },
     setEnabled(v) {

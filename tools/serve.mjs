@@ -1,8 +1,10 @@
 /**
- * Static file server for the scene and the renders.
+ * Static file server for the library page, the players and the clips.
  *
- * Unlike `python3 -m http.server`, this supports Range requests, so video
- * players can seek and stream instead of downloading the whole file first.
+ * Unlike `python3 -m http.server`, this supports Range requests, so audio and
+ * video can seek and stream instead of downloading the whole file first.
+ * `/api/library` lists every playable visual and audio file in the tree, so
+ * the landing page stays current without editing it.
  *
  *   node tools/serve.mjs [port]
  */
@@ -10,6 +12,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildLibrary } from './library.mjs';
 
 const ROOT = process.cwd();
 const PORT = Number(process.argv[2] || process.env.PORT || 12000);
@@ -36,6 +39,15 @@ function resolve(urlPath) {
 }
 
 const server = http.createServer((req, res) => {
+  if (req.url.split('?')[0] === '/api/library') {
+    res.writeHead(200, {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    });
+    res.end(JSON.stringify(buildLibrary()));
+    return;
+  }
+
   let file = resolve(req.url === '/' ? '/index.html' : req.url);
   if (!file) {
     res.writeHead(403).end('forbidden');

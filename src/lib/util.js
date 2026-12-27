@@ -32,6 +32,31 @@ export function rich(parent, text, accentCls = 'accent') {
   return parent;
 }
 
+/**
+ * Same `*accent*` markup as rich(), but every word becomes its own span and
+ * accent runs keep their em wrapper. Lets a line rise word by word and lets
+ * accent words carry a slab that wipes in behind them.
+ */
+export function richWords(parent, text, accentCls = 'accent') {
+  const words = [];
+  for (const part of String(text).split(/(\*[^*]+\*)/g)) {
+    if (!part) continue;
+    const accent = part.length > 2 && part.startsWith('*') && part.endsWith('*');
+    const host = accent ? parent.appendChild(el('em', accentCls)) : parent;
+    for (const chunk of (accent ? part.slice(1, -1) : part).split(/(\s+)/)) {
+      if (!chunk) continue;
+      if (/^\s+$/.test(chunk)) {
+        host.appendChild(chunk.includes('\n') ? el('br') : document.createTextNode(' '));
+        continue;
+      }
+      const w = el('span', accent ? 'w slab' : 'w', chunk);
+      host.appendChild(w);
+      words.push(w);
+    }
+  }
+  return words;
+}
+
 export const timecode = (s) => {
   const m = Math.floor(s / 60);
   const r = Math.floor(s % 60);
