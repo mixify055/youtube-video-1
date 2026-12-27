@@ -19,28 +19,29 @@ const FF = ffmpegBin.path;
 
 const shots = [
   { act: 1, t: 2.6, shot: '3d · hook', cap: '2 a.m. The belt is already running — a glowing product box gets assembled in seconds.' },
-  { act: 1, t: 12.5, shot: '3d · button', cap: 'A completely unnecessary animation on a button nobody has ever clicked — CLICKS: 0, VALUATION: $1,000,000,000.' },
-  { act: 1, t: 36.5, shot: '3d · factory', cap: 'The Feature Factory: FEATURES 47 / USERS 0. Every prompt bolts on another module.' },
-  { act: 1, t: 65.0, shot: '3d · pullback', cap: 'Pull the camera back and the belt ends at a brick wall.' },
-  { act: 1, t: 79.0, shot: '3d · wall', cap: 'CUSTOMERS: 0. The wall was never going to move for you.' },
-  { act: 1, t: 89.6, shot: 'board · words', cap: '“You didn’t build a startup.” — struck through, “over-engineered paperweight” underneath.' },
+  { act: 1, t: 16.0, shot: '3d · button', cap: 'A completely unnecessary animation on a button nobody has ever clicked — BUTTON CLICKS: 0, VALUATION: $1,000,000,000, USERS: 0.' },
+  { act: 1, t: 31.6, shot: '3d · factory', cap: 'The Feature Factory: prompt “dark mode” → another module gets bolted onto the box.' },
+  { act: 1, t: 65.0, shot: '3d · pullback', cap: 'Zoom out: the five-star AI assembly line is dumping the box straight into a solid brick wall.' },
+  { act: 1, t: 79.0, shot: '3d · wall', cap: 'CUSTOMERS: 0. Nobody is on the other side with a credit card.' },
+  { act: 1, t: 89.6, shot: 'board · words', cap: '“You didn’t build a startup. You built the world’s prettiest, most over-engineered paperweight.”' },
   { act: 1, t: 96.0, shot: 'board · title', cap: 'Act one — The comfort trap.' },
+  { act: 1, t: 107.5, shot: '3d · dome', cap: 'Inside the editor you are king of the universe: a glass dome over the factory, FEATURES 47, USERS 0.' },
   { act: 1, t: 131.5, shot: 'board · loop', cap: 'YES MAN — the loop where the AI only ever says “Certainly!”' },
   { act: 2, t: 169.0, shot: 'board · chips', cap: 'Getting customers is terrifying: real people can reject you, ignore you, or call your baby ugly.' },
   { act: 2, t: 197.0, shot: 'board · words', cap: '“It invents imaginary emergencies to protect your ego.”' },
   { act: 2, t: 242.0, shot: 'board · chips', cap: '“I can’t launch yet…” — a three-step progress bar, floating 3D cards, team permissions.' },
   { act: 2, t: 259.5, shot: 'board · bars', cap: 'Three weeks of polishing: buttons 100%, code refactored 96%, excuses left 6%.' },
-  { act: 2, t: 276.0, shot: '3d · launch', cap: 'Ghost launch — the LEVER flips, spotlights and confetti fire on an empty street.' },
-  { act: 2, t: 301.0, shot: '3d · monitor', cap: 'The launch dashboard dreams: +$19 Pro plan, servers crash, Forbes calls.' },
-  { act: 2, t: 317.5, shot: '3d · monitor', cap: 'Reality: $0.00, flat-lined, one notification — “14 likes — clean UI, bro”.' },
+  { act: 2, t: 276.0, shot: '3d · launch', cap: 'Hit post — the LEVER drops, spotlights and confetti fire: in your head, Stripe notifications blow up like a slot machine.' },
+  { act: 2, t: 301.0, shot: '3d · monitor', cap: 'Instead, the loudest silence of your entire life: STRIPE · REVENUE flat-lined since launch, $0.00, VISITORS 0, REFRESHES 77×, OFFLINE.' },
+  { act: 2, t: 317.5, shot: '3d · monitor', cap: 'Ten minutes later the phone finally buzzes — indie_hacker_42: “clean UI, bro” + 14 pity likes.' },
   { act: 2, t: 329.0, shot: 'board · stats', cap: '14 pity likes · 1 “clean UI, bro” · $0 revenue.' },
   { act: 2, t: 407.5, shot: 'board · loop', cap: 'HAMSTER WHEEL — polishing what nobody asked for, building in the wrong order.' },
   { act: 2, t: 416.0, shot: '3d · split', cap: 'Split view: the exhausted builder wrenching bolts vs. the sleek specialist drones.' },
-  { act: 3, t: 447.0, shot: 'board · diagram', cap: 'atai.ink — specialist AI teams across front-end, back-end, data, ops and marketing.' },
-  { act: 3, t: 461.0, shot: 'board · compare', cap: 'atai.ink compared with a standard editor.' },
-  { act: 3, t: 500.0, shot: 'board · diagram', cap: 'It reads your whole business: live site / codebase in, one agent team out.' },
-  { act: 4, t: 519.2, shot: '3d · flip', cap: 'The dome shatters. The sign flips FEATURES → USERS, and the line becomes PAIN → MVP → PAID.' },
-  { act: 4, t: 540.0, shot: 'board · words', cap: '“Zero humans wake up praying to test your state management.”' },
+  { act: 3, t: 447.0, shot: 'board · diagram', cap: 'atai.ink — not another code editor: an AI co-founder with front-end, back-end, database, operations and marketing agents.' },
+  { act: 3, t: 461.0, shot: 'board · compare', cap: 'Compared to a standard editor: it reads your live site or codebase, understands the whole business, and stays with you after the code.' },
+  { act: 3, t: 500.0, shot: 'board · diagram', cap: 'It reads your whole business: live site / codebase in → planning, building, operations and marketing agents.' },
+  { act: 4, t: 519.2, shot: '3d · flip', cap: 'Flip the assembly line backwards: the glass dome shatters and the line reads PAIN → MVP → PAID.' },
+  { act: 4, t: 540.0, shot: 'board · words', cap: '“Nobody cares about your tech stack. Zero humans wake up praying to test your state management.”' },
   { act: 4, t: 566.0, shot: 'board · compare', cap: 'The usual advice vs. reality — nobody pays $20/mo because you love dark mode gradients.' },
   { act: 4, t: 579.5, shot: '3d · city', cap: 'Start outside the editor — follow the duct tape to the real payout spots.' },
   { act: 4, t: 596.0, shot: 'board · stats', cap: 'Every workday: 17 tabs open · 3 Zapier automations · 1 sticky note.' },
@@ -48,8 +49,8 @@ const shots = [
   { act: 4, t: 619.0, shot: '3d · paid', cap: 'MVP — the smallest thing that fixes it — snapped around the pain block at the door.' },
   { act: 4, t: 649.0, shot: '3d · paid', cap: 'Storefront lights on: PAID $29/mo.' },
   { act: 4, t: 690.0, shot: '3d · flood', cap: 'Dozens of clean cubes flow into open doors, payment pulses lighting the city.' },
-  { act: 5, t: 702.0, shot: 'board · steps', cap: 'Now comes trap number two.' },
-  { act: 5, t: 711.0, shot: 'board · brand', cap: 'End card: atai.ink — Next up: trap #2 — the 80% cliff.' },
+  { act: 5, t: 702.0, shot: 'board · steps', cap: '“Now comes trap number two”: “Center the button.” · “Certainly!” · Database deleted.' },
+  { act: 5, t: 711.0, shot: 'board · brand', cap: 'End card: atai.ink — Next up: trap #2 — the 90% cliff.' },
 ];
 
 const acts = {
@@ -119,11 +120,11 @@ const html = `<!doctype html>
   <header>
     <div class="kicker">video 5 · the invisible wall · review sheet</div>
     <h1>From Feature Factory to first dollar — every shot on the spoken word.</h1>
-    <p class="lede">${shots.length} real frames pulled from the rendered 1080p film (11:55, built from <b>audio file 5 — part 1 + part 2</b>). 71 beats across five chapters: 16 three.js shots on the Feature Factory set and 55 editorial boards in the video 3 language, with the brand wordmark reading <b>atai.ink</b>. Cut points, captions and foley cues are word-timed from the transcripts.</p>
+    <p class="lede">${shots.length} real frames pulled from the rendered 1080p film (11:55, built from <b>audio file 5 — part 1 + part 2</b>). 71 beats across five chapters: 17 three.js beats on the Feature Factory set and 54 editorial boards in the video 3 language, with the brand wordmark reading <b>atai.ink</b>. Cut points, captions and foley cues are word-timed from the transcripts.</p>
     <div class="facts">
       <span class="fact"><b>71</b> beats</span>
-      <span class="fact"><b>16</b> 3d shots</span>
-      <span class="fact"><b>55</b> board beats</span>
+      <span class="fact"><b>17</b> 3d beats</span>
+      <span class="fact"><b>54</b> board beats</span>
       <span class="fact"><b>11:55</b> runtime</span>
       <span class="fact"><b>1920×1080</b> · 30 fps</span>
       <span class="fact">brand: <b>atai.ink</b></span>
