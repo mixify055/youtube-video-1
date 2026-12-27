@@ -11,3 +11,7 @@ github-recovery-codes.txt
 
 # voiceover sample scratch
 samples/vo3d-15s/audio/.mix/
+
+# v5 render scratch
+samples/vo5/audio/.mix/
+samples/vo5/out/

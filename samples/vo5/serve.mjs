@@ -1,0 +1,108 @@
+/**
+ * Static server for the voiceover-driven 3D sample.
+ *
+ * Serves the repository root (so /node_modules three resolves from the page
+ * import map and /assets audio can be reached) and redirects "/" to the sample
+ * page. Range requests are supported so the <audio> element can seek.
+ *
+ *   node samples/vo3d-15s/serve.mjs [port]
+ */
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../..');
+const BASE = '/samples/vo5/';
+const PORT = Number(process.argv[2] || process.env.PORT || 12020);
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+};
+
+function resolve(urlPath) {
+  const clean = decodeURIComponent(urlPath.split('?')[0]);
+  const full = path.resolve(ROOT, `.${clean}`);
+  return full.startsWith(ROOT) ? full : null;
+}
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/' || req.url === '/index.html') {
+    res.writeHead(302, { location: BASE }).end();
+    return;
+  }
+
+  let file = resolve(req.url);
+  if (!file) {
+    res.writeHead(403).end('forbidden');
+    return;
+  }
+
+  let stat;
+  try {
+    stat = fs.statSync(file);
+    if (stat.isDirectory()) {
+      file = path.join(file, 'index.html');
+      stat = fs.statSync(file);
+    }
+  } catch {
+    res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
+    return;
+  }
+
+  const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  const size = stat.size;
+  const range = req.headers.range;
+
+  if (range) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (!m) {
+      res.writeHead(416, { 'content-range': `bytes */${size}` }).end();
+      return;
+    }
+    let start = m[1] === '' ? size - Number(m[2]) : Number(m[1]);
+    let end = m[1] === '' || m[2] === '' ? size - 1 : Number(m[2]);
+    start = Math.max(0, Math.min(start, size - 1));
+    end = Math.max(start, Math.min(end, size - 1));
+
+    res.writeHead(206, {
+      'content-type': type,
+      'content-length': end - start + 1,
+      'content-range': `bytes ${start}-${end}/${size}`,
+      'accept-ranges': 'bytes',
+      'cache-control': 'no-cache',
+    });
+    fs.createReadStream(file, { start, end }).pipe(res);
+    return;
+  }
+
+  res.writeHead(200, {
+    'content-type': type,
+    'content-length': size,
+    'accept-ranges': 'bytes',
+    'cache-control': 'no-cache',
+  });
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  fs.createReadStream(file).pipe(res);
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`serving ${ROOT} -> ${BASE} on http://0.0.0.0:${PORT}`);
+});
