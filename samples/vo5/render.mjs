@@ -37,6 +37,7 @@ const PRESET = flag('preset', 'medium');
 const PORT = num('port', 12010);
 const QUALITY = num('quality', 0.9);
 const RES = num('res', 1);
+const SHARPEN = num('sharpen', 0);
 const SHOT = argv.includes('--shot');
 const outArg = flag('out', null);
 const OUT = outArg ? path.resolve(process.cwd(), outArg) : path.join(HERE, 'out/vo5-full-1080p.mp4');
@@ -61,6 +62,7 @@ function ffmpegArgs(outFile, videoOnly) {
     '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
     ...(videoOnly ? [] : ['-i', AUDIO]),
     '-map', '0:v:0', ...(videoOnly ? [] : ['-map', '1:a:0']),
+    ...(SHARPEN > 0 ? ['-vf', `unsharp=5:5:${SHARPEN}:5:5:0`] : []),
     '-c:v', 'libx264', '-preset', PRESET, '-crf', String(CRF),
     '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.2',
     '-g', String(FPS * 2), '-keyint_min', String(FPS),
@@ -138,7 +140,7 @@ if (WORKERS === 1) {
   const started = Date.now();
   const kids = [];
   for (let i = 0; i < WORKERS; i++) {
-    const args = [self, '--segment', String(i), '--segments', String(WORKERS), '--fps', String(FPS), '--port', String(PORT), '--from', String(FROM), '--to', String(TO), '--quality', String(QUALITY), '--res', String(RES), ...(SHOT ? ['--shot'] : [])];
+    const args = [self, '--segment', String(i), '--segments', String(WORKERS), '--fps', String(FPS), '--port', String(PORT), '--from', String(FROM), '--to', String(TO), '--quality', String(QUALITY), '--res', String(RES), '--sharpen', String(SHARPEN), ...(SHOT ? ['--shot'] : [])];
     kids.push(new Promise((resolve, reject) => {
       const p = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'inherit'] });
       p.stdout.on('data', (d) => process.stdout.write(d));

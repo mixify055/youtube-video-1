@@ -21,8 +21,16 @@ into `assets/audio/v5-vo.mp3`, 715.4 s).
 node samples/vo5/serve.mjs 12020                # player at http://localhost:12020/samples/vo5/
 SNAP_DIR=/tmp/frames5 node samples/vo5/snapshot.mjs 36 107 520 656.5
 node samples/vo5/audio/build.mjs                # → samples/vo5/audio/full-mix.m4a
-node samples/vo5/render.mjs --workers 5 --port 12020 --out samples/vo5/out/vo5-full-1080p.mp4
+node samples/vo5/render.mjs --workers 4 --port 12020 --res 0.6 --sharpen 0.45 \
+  --out samples/vo5/out/vo5-full-1080p.mp4
+node samples/vo5/sheet.mjs       # review sheet -> artifacts/video-5-contact-sheet
 ```
+
+The world beats render through software WebGL (SwiftShader) on the build box, so
+`--res 0.6` renders the 3D canvas at 60% and the capture pass upscales it to
+1920×1080 (with a light `unsharp` in x264). Board beats are always drawn at
+full 1920×1080. Frames are piped straight into x264, four workers split the
+timeline, then the segments are concatenated and the mix is muxed once.
 
 ## Direction → screen
 
