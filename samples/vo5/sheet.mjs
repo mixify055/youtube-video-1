@@ -18,11 +18,15 @@ const FR = path.join(OUT, 'frames');
 const FF = ffmpegBin.path;
 
 const shots = [
-  { act: 1, t: 2.6, shot: '3d · hook', cap: '2 a.m. The belt is already running — a glowing product box gets assembled in seconds.' },
-  { act: 1, t: 16.0, shot: '3d · button', cap: 'A completely unnecessary animation on a button nobody has ever clicked — BUTTON CLICKS: 0, VALUATION: $1,000,000,000, USERS: 0.' },
-  { act: 1, t: 31.6, shot: '3d · factory', cap: 'The Feature Factory: prompt “dark mode” → another module gets bolted onto the box.' },
-  { act: 1, t: 65.0, shot: '3d · pullback', cap: 'Zoom out: the five-star AI assembly line is dumping the box straight into a solid brick wall.' },
-  { act: 1, t: 79.0, shot: '3d · wall', cap: 'CUSTOMERS: 0. Nobody is on the other side with a credit card.' },
+  { act: 1, t: 1.8, shot: '2d · open', cap: '“Be honest with yourself for five seconds.” A countdown ring that flips into the 2:07 A.M. clock.' },
+  { act: 1, t: 12.9, shot: '2d · devtool', cap: 'The AI coding tool at 2 a.m.: the prompt types itself in (“add a completely unnecessary animation to a button nobody has ever clicked”), sends, and the agent starts editing HeroButton.tsx.' },
+  { act: 1, t: 19.2, shot: '2d · billion', cap: '“Yeah, this is definitely a billion-dollar company I’m building.” VALUATION rolls to $1,000,000,000 — CLICKS 0, USERS 0, REVENUE $0.' },
+  { act: 1, t: 36.9, shot: '2d · drift', cap: 'Prompt → boom → dark mode → animated charts: the app window reshapes itself, FEATURES 24, USERS 0.' },
+  { act: 1, t: 43.3, shot: '2d · drift', cap: 'Slick page transitions into a settings page: 17 toggles flip on, and 0 of 17 connect to anything yet. FEATURES 47.' },
+  { act: 1, t: 59.6, shot: '2d · island', cap: '“One weekend away from buying a tropical island” — the postcard, just before the zoom-out.' },
+  { act: 1, t: 68.6, shot: '2d · dump', cap: 'Zoom out: the five-star AI assembly line is dumping feature after feature straight into a solid brick wall.' },
+  { act: 1, t: 73.6, shot: '2d · nobody', cap: '“Nobody ordered what you’re building, and nobody definitely knows it exists.”' },
+  { act: 1, t: 82.4, shot: '2d · nobody', cap: 'CUSTOMERS: 0. On the other side: an empty street, a rope barrier and a credit card waiting for nobody.' },
   { act: 1, t: 89.6, shot: 'board · words', cap: '“You didn’t build a startup. You built the world’s prettiest, most over-engineered paperweight.”' },
   { act: 1, t: 96.0, shot: 'board · title', cap: 'Act one — The comfort trap.' },
   { act: 1, t: 107.5, shot: '3d · dome', cap: 'Inside the editor you are king of the universe: a glass dome over the factory, FEATURES 47, USERS 0.' },

@@ -8,10 +8,11 @@ into `assets/audio/v5-vo.mp3`, 715.4 s).
 
 | Path | Role |
 | --- | --- |
-| `samples/vo5/src/script.js` | Beat sheet: 71 beats, 5 chapters. `world` beats are 3D shots, everything else is a 2D board. |
-| `samples/vo5/src/world.js` | The Feature Factory — one continuous Three.js set (belt, arms, product cube, concrete wall, glass dome, city grid + buyer orbs, LAUNCH lever, revenue monitor, storefront doors, split-screen vignettes, dome shards, pain-point block + MVP shell, flood lanes). 14 camera shots. |
+| `samples/vo5/src/script.js` | Beat sheet: 73 beats, 5 chapters. `world` beats are 3D shots, everything else is a 2D board. |
+| `samples/vo5/src/world.js` | The Feature Factory — one continuous Three.js set (belt, arms, product cube, concrete wall, glass dome, city grid + buyer orbs, LAUNCH lever, revenue monitor, storefront doors, split-screen vignettes, dome shards, pain-point block + MVP shell, flood lanes). 10 camera shots; every shot names the world boxes the viewer must see and `frameFit()` dollies the camera back along its own view axis until they all sit inside the safe rect (clear of the frame edges, top chrome and bottom player bar). |
+| `samples/vo5/src/boards-open.js` | The 2D cold open (0:00 – 1:32): countdown → 2:07 clock, the AI coding tool window, the “billion dollar company” whisper, four prompts of feature drift over a live app UI, the tropical-island postcard, the zoom-out to the assembly line and its brick wall, and the empty street on the other side. |
 | `samples/vo5/src/worldui.js` | Canvas textures for the set: belt, concrete, city map, counter, monitor dashboard, neon signs, flip board, prompt chips. |
-| `samples/vo5/src/boards.js` | The 2D editorial board drawers carried over from video 3 (words, chips, compare, steps, loop, stats, bars, diagram, title, brand) — brand wordmark now reads `atai.ink`. |
+| `samples/vo5/src/boards.js` | The 2D editorial board drawers carried over from video 3 (words, chips, compare, steps, loop, stats, bars, diagram, title, brand) — brand wordmark now reads `atai.ink`. Registers the cold-open drawers from `boards-open.js`. |
 | `samples/vo5/src/main.js` | Player + frame capture. `world` beats render WebGL, board beats render the 2D canvas. |
 | `samples/vo5/audio/build.mjs` | VO + hit-synced foley for both 2D boards and 3D shots → `audio/full-mix.m4a`. |
 | `samples/vo5/render.mjs` | Frame-by-frame MP4 render (captures canvas → JPEG → x264, workers split the timeline). |
@@ -36,10 +37,13 @@ timeline, then the segments are concatenated and the mix is muxed once.
 
 | Brief | Where it lands | Shot |
 | --- | --- | --- |
-| Hook: conveyor belt rapidly assembling a glowing product box | 0:00 – 0:06 | `hook` |
-| “A completely unnecessary animation to a button nobody has ever clicked” + “billion-dollar company” | 0:06 – 0:20.9 | `button` (3D button pedestal, CLICKS: 0, counter flips to VALUATION $1,000,000,000 / USERS: 0) |
-| Scene 1 — The Feature Factory: arms bolt modules on every prompt, counter ticks FEATURES 47 / USERS 0 | 0:30.4 – 0:44.6 | `factory` |
-| “Until you zoom out” → belt ends at a solid brick wall, cubes pile up, CUSTOMERS: 0 neon sign | 0:58.4 – 1:10.7, 1:10.7 – 1:24.1 | `pullback`, `wall` (camera cranes over the wall to an empty street, 0 buyers, tumbleweed) |
+| Cold open (2D, hard cuts) — “Be honest with yourself for five seconds… two in the morning” | 0:00 – 0:06 | `open`: five-second countdown ring that flips into the 2:07 A.M. clock |
+| “opened your AI coding tool, added a completely unnecessary animation…” | 0:06 – 0:13.4 | `devtool`: fake `atai-code` window; the prompt types itself in, sends, agent edits `HeroButton.tsx` (+84 −0) |
+| “…this is definitely a billion dollar company I’m building” | 0:13.4 – 0:20.9 | `billion`: the whisper, plus a VALUATION card rolling to $1,000,000,000 with CLICKS 0 / USERS 0 / REVENUE $0 |
+| Feature drift: prompt → boom → dark mode → animated charts → page transitions → 17 toggles | 0:30.4 – 0:44.6 | `drift`: live app window (Browser chrome, FEATURES 12→47, USERS 0) flipping light→dark, drawing charts, sliding to a Settings page where 17 toggles flip on and “0 of 17 connect to anything yet” |
+| “buying a tropical island, until you zoom out” | 0:58.4 – 1:03 | `island`: postcard island that shrinks to a tiny “your app” tile on the city grid |
+| “…dumping you straight into a solid brick wall” | 1:03 – 1:10.7 | `dump`: 2D assembly line, feature cubes piling up against the wall under a CUSTOMERS: 0 sign |
+| “…nobody knows it exists / not a single human being… with a credit card” | 1:10.7 – 1:24.1 | `nobody`: the wall side, then the empty street on the other side — rope barrier, hovering card, 0 buyers |
 | Scene 2 — Comfort bubble vs. the wall: glowing glass dome, warm inside, dark city of buyer orbs outside | 1:45.1 – 1:52.1, 3:34.0 – 3:38.3 | `dome` (orbit), `dome` (inside, safe) |
 | Scene 3 — The Ghost Launch: LAUNCH lever, spotlights, confetti → flatlined revenue monitor, one notification: “14 likes — clean UI, bro”, $0.00 | 4:28.4 – 4:49.5, 4:49.5 – 5:26.3 | `launch` (hype fantasy on the monitor: +$19 Pro plan, servers crash, Forbes calling), `monitor` (silence → the single message card) |
 | Split view: exhausted builder wrenching bolts vs. sleek specialist drones on a clean cube | 6:50.2 – 7:03.1 | `split` (two scissor viewports, one set) |

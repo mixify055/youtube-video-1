@@ -578,8 +578,10 @@ export function createWorld(renderer) {
   /* ───────────────────────── overhead counter + prompt chips ───────────────────────── */
 
   const counterSurf = surface(1280, 340, WUI.drawCounter);
+  // hangs high and behind the line: a scoreboard over the shot, never in the
+  // belt's line of sight
   const counterGrp = new THREE.Group();
-  counterGrp.position.set(-3.4, 4.35, 0.2);
+  counterGrp.position.set(-3.4, 5.9, -4.6);
   counterGrp.rotation.y = 0.1;
   scene.add(counterGrp);
   const counterPlane = planeWith(counterSurf, 6.4, 1.7);
@@ -1133,60 +1135,6 @@ export function createWorld(renderer) {
     monitorSurf.texture.needsUpdate = true;
   }
 
-  /* ───────────────────────── the 3D button pedestal ───────────────────────── */
-
-  const buttonGrp = new THREE.Group();
-  buttonGrp.position.set(-9.6, G, 3.3);
-  buttonGrp.rotation.y = 0.32;
-  scene.add(buttonGrp);
-  const btnRings = [];
-  let btnDisc;
-  let btnGlow;
-  {
-    const ped = rbox(2.7, 0.95, 2.3, 0.08, std('#0b1020', { metal: 0.9, rough: 0.3 }));
-    ped.position.y = 0.48;
-    buttonGrp.add(ped);
-    const plate = box(3.0, 0.12, 2.6, std('#141d38', { metal: 0.85, rough: 0.32 }));
-    plate.position.y = 1.0;
-    buttonGrp.add(plate);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.07, 16, 64), std('#1b2a55', { metal: 0.95, rough: 0.25 }));
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = 1.1;
-    buttonGrp.add(rim);
-    btnDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.86, 0.2, 48), std('#152352', { metal: 0.85, rough: 0.3 }));
-    btnDisc.position.y = 1.2;
-    buttonGrp.add(btnDisc);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.78, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), std('#142570', { emissive: '#3552e8', ei: 1.15, metal: 0.45, rough: 0.28 }));
-    cap.scale.y = 0.45;
-    cap.position.y = 1.3;
-    buttonGrp.add(cap);
-    btnGlow = glowSprite(CO.cobalt, 0.4, 4.2);
-    btnGlow.position.y = 1.7;
-    buttonGrp.add(btnGlow);
-    // the ridiculous animation: two orbit rings + sparkles
-    for (let i = 0; i < 2; i++) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.04 + i * 0.26, 0.035, 12, 64), basic(i ? CO.cyan : CO.gold));
-      ring.position.y = 1.45;
-      ring.rotation.x = Math.PI / 2;
-      ring.visible = false;
-      buttonGrp.add(ring);
-      btnRings.push(ring);
-    }
-    for (let i = 0; i < 3; i++) {
-      const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), std('#2a1a05', { emissive: CO.gold, ei: 2.4 }));
-      sp.visible = false;
-      buttonGrp.add(sp);
-      btnRings.push(sp);
-    }
-  }
-  const clicksSurf = surface(640, 360, WUI.drawClicks);
-  const clicksGrp = new THREE.Group();
-  clicksGrp.position.set(-9.6, G + 3.35, 3.4);
-  clicksGrp.rotation.y = 0.28;
-  scene.add(clicksGrp);
-  clicksGrp.add(planeWith(clicksSurf, 2.7, 1.52));
-  clicksGrp.visible = false;
-
   /* ───────────────────────── split-screen vignettes ───────────────────────── */
 
   // left: one exhausted builder wrenching bolts onto an overgrown cube
@@ -1420,12 +1368,6 @@ export function createWorld(renderer) {
   paidTag.visible = false;
   scene.add(paidTag);
 
-  const buyersTagSurf = surface(760, 240, (ctx, w, h) => WUI.drawTag(ctx, w, h, { kicker: 'OTHER SIDE OF THE WALL', text: '0 buyers', sub: 'nobody is standing here', color: CO.red, alpha: 1 }));
-  const buyersTag = planeWith(buyersTagSurf, 3.9, 1.24);
-  buyersTag.renderOrder = 6;
-  buyersTag.visible = false;
-  scene.add(buyersTag);
-
   const tapeTagSurf = (kicker, text, color) => surface(760, 240, (ctx, w, h) => WUI.drawTag(ctx, w, h, { kicker, text, color }));
   const tapeTags = [
     { m: planeWith(tapeTagSurf('FOLLOW THE DUCT TAPE', 'PAYS TODAY', CO.mint), 3.7, 1.17), pos: [25, G + 2.0, -1.0] },
@@ -1464,7 +1406,6 @@ export function createWorld(renderer) {
   /* street outside the wall: lamp, tumbleweed, empty sidewalk */
   const outsideGrp = new THREE.Group();
   scene.add(outsideGrp);
-  let tumbleweed;
   {
     const pole = box(0.14, 4.4, 0.14, std('#101728', { metal: 0.7, rough: 0.5 }));
     pole.position.set(13.2, G + 2.2, -3.6);
@@ -1479,16 +1420,8 @@ export function createWorld(renderer) {
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(13.5, G + 0.04, 0.5);
     outsideGrp.add(pool);
-    tumbleweed = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 1), new THREE.MeshBasicMaterial({ color: '#7b86a0', wireframe: true, toneMapped: false }));
-    tumbleweed.visible = false;
-    scene.add(tumbleweed);
     outsideGrp.visible = false;
   }
-
-  /* skyline cube that tips off the belt end (pullback shot) */
-  const fallCube = makeCube(CUBE, { simple: false });
-  fallCube.g.visible = false;
-  scene.add(fallCube.g);
 
   /* mini cubes for the flood finale */
   const MINIS = 36;
@@ -1574,6 +1507,70 @@ export function createWorld(renderer) {
   };
   const cueAt = (beat, k, i = 0) => beat.cues.filter((c) => c.k === k)[i]?.at ?? beat.t0;
 
+  /* ───────────────────────── safe-frame camera fit ─────────────────────────
+     Every shot names what the viewer has to see at time t as weighted groups
+     of world boxes — [x0, x1, y0, y1, z0, z1]. frameFit() then dollies the
+     camera back along its own view axis (never sideways, never closer, never
+     re-aimed) exactly far enough for every corner to sit inside the safe
+     rect, clear of the frame edges and the player chrome. Blending group
+     weights over ~0.6 s keeps the move smooth when the subject changes. */
+
+  const SAFE_X = 0.88; // NDC half-width kept clear of the frame edge
+  const SAFE_Y = 0.7; // NDC half-height kept clear (top labels + bottom player bar)
+  const _fwd = new THREE.Vector3();
+  const _rgt = new THREE.Vector3();
+  const _upv = new THREE.Vector3();
+  const _rel = new THREE.Vector3();
+
+  function frameFit(groups) {
+    camera.updateMatrixWorld();
+    camera.getWorldDirection(_fwd);
+    _rgt.crossVectors(_fwd, camera.up).normalize();
+    _upv.crossVectors(_rgt, _fwd).normalize();
+    const tanY = Math.tan((camera.fov * Math.PI) / 360);
+    const tanX = tanY * camera.aspect;
+    const { x: cx, y: cy, z: cz } = camera.position;
+    let acc = 0;
+    let wsum = 0;
+    for (const [w, boxes] of groups) {
+      if (w <= 0.001) continue;
+      let back = 0;
+      for (const bx of boxes) {
+        for (let i = 0; i < 8; i++) {
+          _rel.set((i & 1 ? bx[1] : bx[0]) - cx, (i & 2 ? bx[3] : bx[2]) - cy, (i & 4 ? bx[5] : bx[4]) - cz);
+          const depth = _rel.dot(_fwd);
+          const need = Math.max(Math.abs(_rel.dot(_rgt)) / (tanX * SAFE_X), Math.abs(_rel.dot(_upv)) / (tanY * SAFE_Y));
+          if (need - depth > back) back = need - depth;
+        }
+      }
+      acc += w * Math.min(40, Math.max(0, back));
+      wsum += w;
+    }
+    if (wsum > 0 && acc > 0.001) camera.position.addScaledVector(_fwd, -(acc / wsum));
+  }
+
+  // the boxes the shots keep in frame
+  const cubeBox = (x, half = 0.95, top = 2.25) => [x - half, x + half, -0.1, top, -half, half];
+  const chipBox = (x) => [x - 2.0, x + 2.4, 2.6, 3.75, 0.4, 0.6];
+  const counterBox = [-6.6, -0.2, 5.05, 6.75, -4.6, -4.6];
+  const doorBox = (z = 0) => [DOOR_X - 0.6, DOOR_X + 0.6, G, G + 7.25, z - 2.6, z + 2.6];
+  const monitorBox = [6.2, 6.5, 0.25, 5.75, -4.75, 4.75];
+  const signBox = [WALL_X - 0.8, WALL_X - 0.7, 5.76, 7.34, -2.7, 2.7];
+  const leverBox = [-12.7, -10.1, G, 2.1, 2.5, 4.5];
+  const flipBox = [-6.9, 1.7, G, 4.45, -3.4, -3.4];
+  const paidTagBox = [6.7, 10.1, 5.68, 7.02, 1.2, 1.2];
+  const tagBoxAt = (x, y, w, h, z) => [x - w / 2, x + w / 2, y - h / 2, y + h / 2, z, z];
+
+  // points that hug the dome's silhouette (top + three latitude rings)
+  const domeFit = [G + DOME_R].flatMap((top) => [
+    [DOME_C.x, top, 0],
+    ...[0.08, 0.5, 1].flatMap((lat) => {
+      const y = G + Math.sin((lat * Math.PI) / 2) * DOME_R;
+      const r = Math.cos((lat * Math.PI) / 2) * DOME_R;
+      return Array.from({ length: 8 }, (_, i) => [DOME_C.x + Math.cos((i * Math.PI) / 4) * r, y, Math.sin((i * Math.PI) / 4) * r]);
+    }),
+  ]).map((p) => [p[0], p[0], p[1], p[1], p[2], p[2]]);
+
   /* ───────────────────────── shot state ───────────────────────── */
 
   const defaultCam = [-8, 3, 12];
@@ -1600,9 +1597,6 @@ export function createWorld(renderer) {
     setSpots(0);
     confetti.visible = false;
     monitorGrp.visible = false;
-    buttonGrp.visible = false;
-    clicksGrp.visible = false;
-    for (const r of btnRings) r.visible = false;
     splitL.visible = false;
     splitR.visible = false;
     shards.visible = false;
@@ -1614,12 +1608,9 @@ export function createWorld(renderer) {
     mvpGrp.visible = false;
     mvpTag.visible = false;
     paidTag.visible = false;
-    buyersTag.visible = false;
     tapeGrp.visible = false;
     for (const tg of tapeTags) tg.m.visible = false;
     outsideGrp.visible = false;
-    tumbleweed.visible = false;
-    fallCube.g.visible = false;
     minisGrp.visible = false;
     for (const c of promptChips) c.mesh.visible = false;
     for (const p of pulsePool) p.visible = false;
@@ -1638,149 +1629,32 @@ export function createWorld(renderer) {
     a.root.rotation.y = side > 0 ? Math.PI : 0;
   }
 
-  function shotHook(t, beat) {
-    scene.fog = new THREE.Fog('#04060c', 9, 40);
-    const speed = 1.5;
-    const x0 = -12.3;
-    const cx = (tt) => x0 + speed * tt;
-    const stations = [-9.6, -7.2, -4.8, -2.4];
-    const strikeTimes = [];
-    arms.forEach((a, i) => {
-      a.root.visible = true;
-      placeArm(a, stations[i], -1);
-      const ts = (stations[i] - x0) / speed;
-      a.strikes = ts > 0.5 && ts < beat.t1 ? [ts, ts + 2.9] : [];
-      if (ts > 0.5 && ts < beat.t1) strikeTimes.push(ts);
-    });
-    setBelt(beltScroll(t, 0, null, 1, speed));
-    hero.g.visible = true;
-    hero.g.position.set(cx(t), CUBE_Y, 0);
-    setMods(hero, [0, 1, 2], [strikeTimes[0], strikeTimes[1], strikeTimes[2]], t);
-    animateCube(hero, t);
-    const em = [];
-    arms.forEach((a, i) => {
-      for (const ts of a.strikes) if (ts < beat.t1) em.push({ o: new THREE.Vector3(stations[i], 1.35, 0), at: ts, color: '#FFD27A' });
-    });
-    sparks.set(em);
-    const wob = Math.sin(t * 2.3) * 0.03;
-    camKeys(t, [
-      [0, [cx(0) - 0.9, 1.68 + wob, 3.9], [cx(0) + 0.75, 0.98, 0]],
-      [3.0, [cx(3) - 0.7, 1.45 + wob, 3.5], [cx(3) + 0.65, 0.94, 0]],
-      [6.0, [cx(6) - 0.5, 1.34 + wob, 3.2], [cx(6) + 0.6, 0.94, 0]],
-    ]);
-  }
-
-  function shotButton(t, beat) {
-    scene.fog = new THREE.Fog('#04060c', 14, 64);
-    const tRings = 8.94;
-    const tSpark = 10.3;
-    const tClicks = 11.06;
-    const tIdea = 16.2;
-    const tMoney = 18.5;
-    buttonGrp.visible = true;
-    const rk = span(t, tRings, tRings + 0.4);
-    btnRings.slice(0, 2).forEach((ring, i) => {
-      ring.visible = rk > 0;
-      if (ring.visible) {
-        ring.scale.setScalar(ease.outBack(rk));
-        ring.rotation.z = t * (1.7 + i * 0.9) * (i ? -1 : 1);
-        ring.rotation.x = Math.PI / 2 + Math.sin(t * (2.1 + i) * 0.7) * (i ? 0.55 : 0.35);
-        ring.position.y = 1.5 + Math.sin(t * 1.9 + i) * 0.16;
-      }
-    });
-    btnRings.slice(2).forEach((sp, i) => {
-      sp.visible = t > tSpark;
-      if (!sp.visible) return;
-      const a = t * 2.1 + (i * Math.PI * 2) / 3;
-      sp.position.set(Math.cos(a) * 1.3, 1.5 + Math.sin(a * 1.6) * 0.4, Math.sin(a) * 1.3);
-      sp.rotation.y = t * 4;
-      sp.scale.setScalar(ease.outBack(span(t, tSpark + i * 0.08, tSpark + 0.36 + i * 0.08)));
-    });
-    const beatPulse = pulse(span(t, tRings, tRings + 0.5)) + pulse(span(t, tSpark, tSpark + 0.5)) + 0.6 * pulse(span(t, tMoney, tMoney + 0.7));
-    btnGlow.material.opacity = 0.3 + 0.14 * Math.sin(t * 2.4) + 0.3 * Math.min(1, beatPulse);
-    btnGlow.scale.setScalar(4.2 + Math.sin(t * 2.4) * 0.25 + beatPulse * 0.9);
-    btnDisc.rotation.y = t * 0.6;
-    clicksGrp.visible = t >= tClicks;
-    if (clicksGrp.visible) {
-      const k = ease.outBack(span(t, tClicks, tClicks + 0.32));
-      clicksGrp.scale.setScalar(k);
-      clicksGrp.position.y = G + 3.35 + (1 - k) * -0.4 + Math.sin(t * 1.7) * 0.03;
-      WUI.drawClicks(clicksSurf.ctx, clicksSurf.width, clicksSurf.height, { pulse: pulse(span(t, tClicks, tClicks + 0.5)) });
-      clicksSurf.texture.needsUpdate = true;
-    }
-    // background factory keeps running
-    setBelt(beltScroll(t, 6, null, 1, 1.35));
-    const cx = (((t - 6) * 1.35) % 16.5) - 12.2;
-    hero.g.visible = true;
-    hero.g.position.set(cx, CUBE_Y, 0);
-    setMods(hero, [0, 1, 2, 3, 4, 5], [5, 5, 5, 5, 5, 5], t);
-    animateCube(hero, t);
-    arms.forEach((a, i) => {
-      a.root.visible = true;
-      a.root.position.x = -9.8 + i * 3.75;
-      autoStrikes(a, 6, beat.t1, 1.85, 0.6 + i * 0.46);
-    });
-    // counter
-    counterGrp.visible = true;
-    const cp = Math.max(
-      pulse(span(t, tRings, tRings + 0.55)),
-      pulse(span(t, tSpark, tSpark + 0.55)),
-      pulse(span(t, tIdea - 0.05, tIdea + 0.7)),
-      pulse(span(t, tMoney, tMoney + 0.8)),
-    );
-    setCounter({ mode: t < tIdea ? 'features' : 'idea', feat: t < tRings ? 41 : t < tSpark ? 44 : 47, pulse: cp, time: t });
-    camKeys(t, [
-      [6.0, [-9.7, G + 2.07, 6.4], [-9.5, G + 1.55, 3.2]],
-      [8.9, [-9.2, G + 1.92, 5.5], [-9.55, G + 1.52, 3.2]],
-      [13.3, [-9.4, G + 2.0, 5.7], [-9.55, G + 1.5, 3.2]],
-      [15.9, [-8.4, G + 3.8, 10.8], [-8.4, G + 3.6, 0.4]],
-      [20.9, [-7.2, G + 3.95, 11.8], [-7.6, G + 3.65, 0.3]],
-    ]);
-  }
-
   function shotFactory(t, beat) {
     scene.fog = new THREE.Fog('#04060c', 11, 54);
     const t0 = beat.t0;
     const t1 = beat.t1;
-    const bolt = beat.mode === 'bolt';
-    const cues = beat.cues.filter((c) => c.k === 'item' || c.k === 'clank' || c.at > t0 + 0.1);
-    const itemCues = bolt ? [`${t0 + 2.5}`, `${t0 + 4.9}`].map((s) => ({ at: Number(s) })) : cues.map((c) => c);
-    const stations = bolt ? [-9.8, -7.3, -4.6, -0.7] : [-9.8, -5.4, -1.0, 3.3];
-    const keys = bolt
-      ? [
-          [t0, -10.9],
-          [t0 + 2.5, stations[0]],
-          [t0 + 3.6, stations[1]],
-          [t0 + 4.9, stations[2]],
-          [t0 + 6.4, stations[3]],
-          [t1, 1.9],
-        ]
-      : [
-          [t0, -11.0],
-          [itemCues[0].at, stations[0]],
-          [itemCues[1].at, stations[1]],
-          [itemCues[2].at, stations[2]],
-          [itemCues[3].at, stations[3]],
-          [t1, 5.4],
-        ];
+    const items = beat.cues.filter((c) => c.k === 'item');
+    const stations = [-9.8, -7.3, -4.6, -0.7];
+    const keys = [
+      [t0, -10.9],
+      [items[0].at, stations[0]],
+      [items[0].at + 1.1, stations[1]],
+      [items[1].at, stations[2]],
+      [items[1].at + 1.5, stations[3]],
+      [t1, 1.9],
+    ];
     const cx = lerpX(t, keys);
     const speed = (keys[keys.length - 1][1] - keys[0][1]) / (t1 - t0);
     setBelt(beltScroll(t, t0, null, 1, speed));
     hero.g.visible = true;
     hero.g.position.set(cx, CUBE_Y + Math.sin(t * 4.1) * 0.015, 0);
     hero.g.rotation.y = Math.sin(t * 1.1) * 0.06;
-    if (bolt) {
-      setMods(hero, [0, 1, 2, 3], [-4, -4, -4, -4], t);
-      setMods(hero, [0, 1, 2, 3, 4, 5, 6], [-4, -4, -4, -4, -4, itemCues[0].at, itemCues[1].at + 0.5], t);
-    } else {
-      setMods(hero, [0, 1, 2, 3], [itemCues[0].at, itemCues[1].at, itemCues[2].at, itemCues[3].at], t);
-    }
+    setMods(hero, [0, 1, 2, 3, 4, 5, 6], [-4, -4, -4, -4, -4, items[0].at, items[1].at + 0.5], t);
     animateCube(hero, t);
-    // arms
-    const armStrikes = bolt ? [[t0 + 2.5], [t0 + 3.6], [t0 + 4.9], [t0 + 6.4]] : itemCues.map((c) => [c.at]);
+    const armStrikes = [[items[0].at], [items[0].at + 1.1], [items[1].at], [items[1].at + 1.5]];
     arms.forEach((a, i) => {
       a.root.visible = true;
-      a.root.position.x = stations[i];
+      placeArm(a, stations[i], i % 2 === 0 ? 1 : -1);
       a.strikes = armStrikes[i];
     });
     const em = [];
@@ -1788,146 +1662,19 @@ export function createWorld(renderer) {
       for (const ts of a.strikes) em.push({ o: new THREE.Vector3(stations[i], 1.34, 0), at: ts, color: i % 2 ? '#9fd8ff' : '#FFD27A' });
     });
     sparks.set(em);
-    // prompt chips
-    if (!bolt) {
-      itemCues.forEach((c, i) => {
-        const k = span(t, c.at - 0.05, c.at + 2.15);
-        const cxx = lerpX(t, keys);
-        showPromptChip(i, c.label || '', cxx + 0.2, 3.15, 0.4, k);
-      });
-    } else {
-      itemCues.forEach((c, i) => {
-        const k = span(t, c.at - 0.05, c.at + 2.4);
-        showPromptChip(i, c.label || '', cx + 0.2, 3.2, 0.4, k);
-      });
-    }
-    // counter
-    counterGrp.visible = true;
-    if (bolt) {
-      const passed = (t > itemCues[0].at ? 1 : 0) + (t > itemCues[1].at ? 1 : 0);
-      const cp = Math.max(pulse(span(t, itemCues[0].at, itemCues[0].at + 0.55)), pulse(span(t, itemCues[1].at, itemCues[1].at + 0.55)));
-      setCounter({ mode: 'features', feat: [47, 58, 71][passed], pulse: cp, time: t });
-    } else {
-      const passed = itemCues.reduce((n, c) => n + (t > c.at ? 1 : 0), 0);
-      const cp = itemCues.reduce((m, c) => Math.max(m, pulse(span(t, c.at, c.at + 0.55))), 0);
-      setCounter({ mode: 'features', feat: [12, 24, 35, 47][passed], pulse: cp, time: t });
-    }
-    // camera tracks the cube down the line
-    if (bolt) {
-      camKeys(t, [
-        [t0, [-7.7, 2.25, 7.1], [-9.7, 1.0, 0]],
-        [t0 + 2.5, [-6.6, 2.0, 6.4], [-7.6, 1.0, 0]],
-        [t0 + 4.9, [-2.4, 1.9, 5.9], [-3.4, 1.0, 0]],
-        [t1, [0.9, 2.15, 6.5], [1.1, 1.05, 0]],
-      ]);
-    } else {
-      camKeys(t, [
-        [t0, [-6.4, 2.35, 7.5], [-8.4, 1.05, 0]],
-        [t0 + 3.4, [-5.2, 2.05, 6.7], [-5.5, 1.05, 0]],
-        [t0 + 7.4, [-2.7, 2.1, 6.9], [-1.6, 1.05, 0]],
-        [t0 + 10.4, [0.8, 2.25, 7.3], [2.7, 1.1, 0]],
-        [t1, [2.7, 2.85, 8.6], [4.2, 1.15, 0]],
-      ]);
-    }
-  }
-
-  function shotPullback(t, beat) {
-    scene.fog = new THREE.Fog('#04060c', 34, 96);
-    const t0 = 58.4;
-    const tClank = 66.1;
-    const tImpact = 66.9;
-    const tSign = 68.0;
-    // warm "tropical island" rim early in the shot
-    const warm = 1 - span(t, 60.0, 62.6);
-    rimGold.intensity = 110 + 240 * warm;
-    setBelt(beltScroll(t, t0, null, 1, 0.82));
-    const keys = [
-      [t0, -0.6],
-      [tClank, 5.62],
-    ];
-    const cx = lerpX(t, keys);
-    hero.g.visible = true;
-    setMods(hero, [0, 1, 2, 3, 4, 5], [t0 - 5, t0 - 5, t0 - 5, t0 - 5, t0 - 5, t0 - 5], t);
-    animateCube(hero, t);
-    if (t < tClank) {
-      hero.g.position.set(cx, CUBE_Y, 0);
-      hero.g.rotation.set(0, 0, 0);
-    } else {
-      const dt = t - tClank;
-      const g = 4.0;
-      const yFall = CUBE_Y - g * dt * dt;
-      const landY = G + CUBE / 2;
-      if (yFall > landY) {
-        hero.g.position.set(cx + 0.75 * Math.min(dt, 0.4), yFall, 0.15 + 0.5 * dt);
-        hero.g.rotation.set(dt * 0.6, 0, -dt * 3.4);
-      } else {
-        const bounce = Math.max(0, Math.exp(-(t - tImpact) * 6) * Math.sin((t - tImpact) * 16)) * 0.1;
-        hero.g.position.set(6.15, landY + bounce, 0.55);
-        hero.g.rotation.set(0.2, 0.5, -1.35);
-      }
-    }
-    arms.forEach((a, i) => {
-      a.root.visible = true;
-      a.root.position.x = -9.8 + i * 3.75;
-      autoStrikes(a, t0, tClank, 1.3, 0.4 + i * 0.32);
+    items.forEach((c, i) => {
+      const k = span(t, c.at - 0.05, c.at + 2.4);
+      showPromptChip(i, c.label || '', cx + 0.2, 3.2, 0.4, k);
     });
-    wallGrp.visible = true;
-    pileGrp.visible = true;
-    signGrp.visible = true;
-    const sg = ease.outCubic(span(t, tSign, tSign + 0.45));
-    const flick = t > tSign && t < tSign + 0.55 ? 0.45 + 0.55 * Math.abs(Math.sin((t - tSign) * 26)) : 1;
-    setSign(sg, flick);
-    const em = [];
-    for (const ts of [tImpact - 0.02, tImpact + 0.18]) em.push({ o: new THREE.Vector3(6.1, G + 0.2, 0.6), at: ts, color: '#c9d4ff', speed: 1.4 });
-    sparks.set(em);
+    // the camera rides just ahead of the cube, looking back at it and its prompt
     camKeys(t, [
-      [t0, [-1.7, 1.3, 4.4], [-0.7, 0.88, 0]],
-      [60.8, [-3.0, 1.95, 7.1], [0.6, 0.92, 0]],
-      [64.0, [-6.0, 3.9, 12.4], [1.8, 1.9, 0]],
-      [tImpact, [-7.0, 4.65, 14.4], [2.6, 2.65, 0]],
-      [beat.t1, [-6.6, 4.8, 14.9], [2.8, 2.75, 0]],
+      [t0, [-8.4, 2.95, 8.6], [-10.7, 1.9, 0], 34],
+      [items[0].at, [-7.2, 2.8, 8.2], [-9.5, 1.85, 0], 34],
+      [items[1].at, [-2.2, 2.8, 8.2], [-4.4, 1.85, 0], 34],
+      [t1, [4.2, 2.95, 8.6], [1.8, 1.95, 0], 34],
     ]);
+    frameFit([[1, [cubeBox(cx), chipBox(cx)]]]);
   }
-
-  function shotWall(t, beat) {
-    scene.fog = new THREE.Fog('#04060c', 40, 130);
-    wallGrp.visible = true;
-    pileGrp.visible = true;
-    signGrp.visible = true;
-    outsideGrp.visible = true;
-    setSign(1, 1);
-    setBelt(beltScroll(t, 66.1, null, 1, 0));
-    // resting hero cube in the pile
-    hero.g.visible = true;
-    hero.g.position.set(6.15, G + CUBE / 2, 0.55);
-    hero.g.rotation.set(0.2, 0.5, -1.35);
-    setMods(hero, [0, 1, 2, 3, 4, 5], [-5, -5, -5, -5, -5, -5], t);
-    animateCube(hero, t);
-    // the empty street beyond the wall
-    const tk = span(t, 77.6, 83.8);
-    if (tk > 0 && tk < 1) {
-      tumbleweed.visible = true;
-      const z = lerp(-11, 10, ease.inOutCubic(tk));
-      tumbleweed.position.set(13.6, G + 0.52 + Math.abs(Math.sin(tk * 13)) * 0.28, z);
-      tumbleweed.rotation.set(tk * 22, 0, tk * 16);
-    }
-    const bk = span(t, 80.4, 80.9) * (1 - span(t, 82.6, 83.4));
-    buyersTag.visible = bk > 0.01;
-    if (buyersTag.visible) {
-      buyersTag.position.set(12.4, G + 2.6, 2.2);
-      buyersTag.scale.setScalar(ease.outBack(bk));
-      buyersTag.material.opacity = Math.min(1, bk * 1.6) * (1 - span(t, 82.6, 83.4));
-    }
-    camKeys(t, [
-      [beat.t0, [-4.6, 4.35, 14.2], [5.6, 3.55, 0]],
-      [74.4, [-2.8, 4.6, 13.8], [6.0, 3.65, 0]],
-      [75.9, [-2.4, 4.7, 13.6], [6.2, 3.7, 0]],
-      [77.4, [-0.4, 8.6, 12.6], [8.2, 2.9, 0.1]],
-      [78.9, [2.2, 9.6, 11.0], [11.6, 1.45, 0.3]],
-      [beat.t1, [4.6, 8.3, 10.0], [12.6, 1.35, 0.4]],
-    ]);
-  }
-
   function runFactoryAmbient(t, beat, warm = 0.5) {
     setBelt(beltScroll(t, 0, null, 1, 1.25));
     const cyc = 16.5;
@@ -1958,13 +1705,16 @@ export function createWorld(renderer) {
     setCounter({ mode: 'features', feat: 47, pulse: 0, time: t });
     if (safe) {
       camKeys(t, [
-        [beat.t0, [-8.6, 2.9, 10.6], [-5.6, 1.35, 0]],
-        [beat.t1, [-6.0, 2.35, 8.6], [-4.8, 1.25, 0]],
+        [beat.t0, [-8.4, 3.3, 11.8], [-4.6, 2.6, -0.8], 34],
+        [beat.t1, [-6.0, 3.0, 9.8], [-4.0, 2.45, -0.8], 34],
       ]);
+      const cx = (((t * 1.25) % 16.5) + 16.5) % 16.5 - 12.4;
+      frameFit([[1, [cubeBox(cx), counterBox]]]);
     } else {
       const ang = -0.5 + 0.11 * (t - beat.t0);
-      const R = 41;
-      setCam([DOME_C.x + Math.sin(ang) * R, G + 12.5, Math.cos(ang) * R], [DOME_C.x, 1.9, 0], 46);
+      const R = 52;
+      setCam([DOME_C.x + Math.sin(ang) * R, G + 13.5, Math.cos(ang) * R], [DOME_C.x, 5.6, 0], 42);
+      frameFit([[1, domeFit]]);
     }
   }
 
@@ -1988,13 +1738,22 @@ export function createWorld(renderer) {
     setMonitor(t, beat);
     const shake = t > tLever && t < tLever + 0.4 ? Math.sin(t * 60) * 0.04 : 0;
     camKeys(t, [
-      [beat.t0, [-14.6, 2.35 + shake, 8.6], [-10.7, 1.45, 2.4]],
-      [271.6, [-12.9, 2.0 + shake, 7.0], [-10.9, 1.38, 2.9]],
-      [tLever + 0.3, [-13.2, 2.05 + shake, 6.5], [-11.0, 1.3, 3.0]],
-      [tLever + 1.4, [-11.8, 3.0, 9.2], [-8.6, 1.7, 1.8]],
-      [tHype - 0.4, [-9.0, 4.7, 12.6], [-3.0, 2.4, 0]],
-      [281.0, [-5.0, 3.7, 7.0], [6.5, 3.0, 0]],
-      [beat.t1, [-3.5, 3.25, 4.3], [6.6, 3.02, 0.1]],
+      [beat.t0, [-15.6, 2.5, 8.6], [-10.2, 0.9, 2.4], 36],
+      [271.6, [-14.4, 2.15, 7.2], [-10.6, 0.85, 2.9], 36],
+      [tLever + 0.3, [-14.0, 2.1 + shake, 6.9], [-10.7, 0.8 + shake, 3.0], 36],
+      [tLever + 1.5, [-11.4, 3.6, 10.8], [-4.4, 1.5, 0.6], 36],
+      [tHype - 0.5, [-6.4, 4.4, 12.0], [4.6, 2.8, 0.0], 34],
+      [tHype + 1.8, [-3.0, 3.55, 6.2], [6.35, 3.7, 0.0], 34],
+      [beat.t1, [-1.2, 3.5, 4.6], [6.35, 3.75, 0.0], 34],
+    ]);
+    // lever → the whole line under spotlights → the monitor and its sign
+    const kLever = 1 - span(t, tLever + 0.9, tLever + 1.5);
+    const kLine = span(t, tLever + 0.9, tLever + 1.5) * (1 - span(t, tHype - 0.9, tHype - 0.3));
+    const kBoard = span(t, tHype - 0.9, tHype - 0.3);
+    frameFit([
+      [kLever, [leverBox]],
+      [kLine, [[-11.6, 4.6, G, 5.4, -1.8, 1.8], signBox]],
+      [kBoard, [monitorBox, signBox]],
     ]);
   }
   const liftBack = (k) => Math.max(0, k);
@@ -2013,17 +1772,18 @@ export function createWorld(renderer) {
     const buzz = pulse(span(t, 311.9, 313.3));
     if (beat.mode === 'silence') {
       camKeys(t, [
-        [beat.t0, [-4.9, 2.95, 3.8], [6.5, 3.06, 0]],
-        [297.0, [-3.6, 2.92, 2.55], [6.5, 3.05, 0]],
-        [beat.t1, [-2.7, 2.88, 1.9], [6.5, 3.02, 0]],
+        [beat.t0, [-5.8, 3.5, 5.4], [6.5, 3.6, 0], 34],
+        [297.0, [-4.4, 3.5, 3.7], [6.5, 3.6, 0], 34],
+        [beat.t1, [-3.2, 3.45, 2.7], [6.5, 3.6, 0], 34],
       ]);
     } else {
       camKeys(t, [
-        [beat.t0, [-2.35, 2.88, 1.75], [6.5, 3.02, 0]],
-        [318.6, [-0.7, 2.96, 0.55], [6.6, 3.02, 0.75]],
-        [beat.t1, [-0.25, 2.96, 0.3], [6.6, 3.02, 0.95]],
+        [beat.t0, [-3.2, 3.45, 2.7], [6.5, 3.6, 0], 34],
+        [318.6, [-1.2, 3.5, 1.2], [6.5, 3.6, 0.6], 34],
+        [beat.t1, [-0.5, 3.5, 0.7], [6.5, 3.6, 0.9], 34],
       ]);
     }
+    frameFit([[1, [monitorBox, signBox]]]);
     if (buzz > 0.05) {
       const sh = Math.sin(t * 52) * 0.016 * buzz;
       camera.position.y += sh;
@@ -2075,11 +1835,22 @@ export function createWorld(renderer) {
     camera.aspect = half / sz.y;
     camera.updateProjectionMatrix();
     const drift = Math.sin(t * 0.6) * 0.18;
-    setCam([SPLIT_L + 2.3 + drift, 2.25, 8.4], [SPLIT_L - 0.45, 1.25, 0], 36);
+    // each viewport gets its own safe-frame fit around its own subject
+    setCam([SPLIT_L + 4.2 + drift, 2.5, 9.8], [SPLIT_L - 0.4, 0.55, 0], 36);
+    frameFit([
+      [
+        1,
+        [
+          [SPLIT_L - 3.5, SPLIT_L - 1.4, G, G + 3.2, -0.7, 1.2], // the builder
+          [SPLIT_L + 0.1, SPLIT_L + 2.1, G, G + 2.2, -1.1, 1.1], // the overgrown cube
+        ],
+      ],
+    ]);
     renderer.render(scene, camera);
     renderer.setViewport(half, 0, sz.x - half, sz.y);
     renderer.setScissor(half, 0, sz.x - half, sz.y);
-    setCam([SPLIT_R - 1.5 - drift, 2.0, 6.8], [SPLIT_R + 0.1, 1.05, 0], 36);
+    setCam([SPLIT_R - 2.4 - drift, 2.3, 7.4], [SPLIT_R + 0.4, 0.45, 0], 36);
+    frameFit([[1, [[SPLIT_R - 1.6, SPLIT_R + 2.4, G, G + 2.6, -1.9, 1.9]]]]);
     renderer.render(scene, camera);
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, sz.x, sz.y);
@@ -2144,10 +1915,16 @@ export function createWorld(renderer) {
     // sparks from the lever slam
     sparks.set([{ o: new THREE.Vector3(-11.3, G + 1.6, 3.6), at: tLever, color: '#FFB26A', speed: 1.6 }]);
     camKeys(t, [
-      [beat.t0, [-3.8, 9.6, 40.0], [-1.7, 2.4, 0], 46],
-      [517.4, [-3.0, 7.6, 26.5], [-1.8, 2.1, 0], 42],
-      [520.6, [-2.0, 5.0, 18.8], [-2.0, 1.8, 0], 36],
-      [beat.t1, [-1.4, 3.9, 14.4], [-1.9, 1.6, 0], 34],
+      [beat.t0, [-3.8, 9.6, 40.0], [-1.7, 2.6, 0], 46],
+      [517.4, [-2.6, 7.2, 25.0], [-1.6, 2.5, 0], 42],
+      [520.6, [-0.8, 4.6, 17.0], [0.6, 2.7, 0], 36],
+      [beat.t1, [0.8, 3.9, 13.0], [1.6, 2.8, 0], 34],
+    ]);
+    // lever → the flip board → the storefront door takes over
+    frameFit([
+      [1 - span(t, 517.2, 519.0), [leverBox]],
+      [1 - span(t, 519.6, 521.2), [flipBox]],
+      [1, [doorBox()]],
     ]);
   }
 
@@ -2187,9 +1964,16 @@ export function createWorld(renderer) {
       { o: new THREE.Vector3(35.4, G + 0.6, -3.4), at: 581.6, color: '#FFD27A', speed: 1.2 },
     ]);
     camKeys(t, [
-      [beat.t0, [1.5, 11.5, 27.0], [16.5, 0.2, -0.6]],
-      [578.6, [5.5, 9.4, 23.6], [19.5, 0.4, -1.6]],
-      [beat.t1, [11.0, 7.6, 20.8], [24.0, 0.6, -2.2]],
+      [beat.t0, [2.0, 10.6, 25.0], [12.8, 1.1, 0.8], 34],
+      [577.6, [7.0, 8.6, 21.0], [19.0, 0.7, -0.8], 34],
+      [580.2, [15.0, 6.2, 15.0], [26.5, 0.7, -1.6], 34],
+      [beat.t1, [24.5, 4.4, 10.0], [34.8, 0.9, -3.0], 34],
+    ]);
+    // storefront + trail → first tag → second tag, each followed right along the tape
+    frameFit([
+      [1 - span(t, 577.6, 579.4), [doorBox(), [9.2, 19, G, G + 0.8, -2, 4.6]]],
+      [span(t, 579.2, 580.2) * (1 - span(t, 581.2, 582.0)), [tagBoxAt(25, G + 2.0, 3.7, 1.17, -1.0), [22.4, 27.6, G, G + 3.2, -4, 2]]],
+      [span(t, 581.0, 582.2), [tagBoxAt(35.4, G + 2.1, 3.7, 1.17, -3.4), [32.8, 38, G, G + 3.4, -6.4, -0.6]]],
     ]);
   }
 
@@ -2287,13 +2071,21 @@ export function createWorld(renderer) {
     }
     void fade;
     camKeys(t, [
-      [beat.t0, [-18.5, 4.8, 11.6], [-12.6, 1.25, 0]],
-      [607.8, [-15.6, 3.5, 9.5], [-11.2, 1.05, 0]],
-      [609.4, [-11.6, 2.9, 8.6], [-8.6, 1.05, 0]],
-      [tSnap, [-5.6, 2.25, 7.0], [-3.0, 0.98, 0]],
-      [tGo + 0.1, [-0.9, 1.85, 5.6], [-1.4, 0.95, 0]],
-      [620.0, [2.5, 1.95, 5.9], [5.8, 1.25, 0]],
-      [beat.t1, [4.6, 2.5, 6.8], [8.0, 1.45, 0]],
+      [beat.t0, [-29.6, 4.8, 12.8], [-22.0, 1.6, 0], 34],
+      [606.0, [-23.8, 4.1, 10.8], [-17.6, 1.45, 0], 34],
+      [607.8, [-15.8, 3.6, 9.6], [-11.4, 1.35, 0], 34],
+      [609.4, [-11.8, 3.0, 8.8], [-8.8, 1.35, 0], 34],
+      [tSnap, [-5.8, 2.6, 7.4], [-3.2, 1.6, 0], 34],
+      [tGo + 0.1, [-1.2, 2.3, 6.2], [-1.6, 1.65, 0], 34],
+      [620.0, [2.2, 2.6, 6.6], [5.8, 2.2, 0], 34],
+      [beat.t1, [4.2, 3.0, 7.6], [7.6, 2.4, 0], 34],
+    ]);
+    // lever → the pain block and its tag (with headroom for the MVP tag) → the door
+    const cubeW = smooth(0.4, 3.0, px - camera.position.x) * (1 - span(t, 621.0, 622.4));
+    frameFit([
+      [span(t, 606.6, 607.6) * (1 - span(t, tOn - 0.3, tOn + 0.7)), [leverBox]],
+      [cubeW, [[px - 2.1, px + 2.1, py - 0.95, py + 3.3, -0.95, 0.95]]],
+      [span(t, 618.2, 619.6), [doorBox()]],
     ]);
   }
 
@@ -2356,11 +2148,17 @@ export function createWorld(renderer) {
       { o: new THREE.Vector3(8.0, CUBE_Y + 0.8, 0.1), at: tPay, color: '#2EE6A6', speed: 1.8 },
     ]);
     camKeys(t, [
-      [beat.t0, [-1.0, 1.45, 5.9], [2.8, 1.05, 0]],
-      [tReach, [1.0, 1.5, 6.2], [6.0, 1.6, 0]],
-      [649.6, [0.4, 2.2, 8.0], [7.1, 2.55, 0]],
-      [tPay + 0.3, [-0.6, 2.65, 9.0], [7.3, 3.0, 0]],
-      [beat.t1, [-1.8, 3.0, 9.8], [7.6, 3.15, 0]],
+      [beat.t0, [-1.0, 1.45, 5.9], [2.8, 1.05, 0], 34],
+      [tReach, [1.0, 1.5, 6.2], [6.0, 1.9, 0], 34],
+      [649.6, [0.4, 2.4, 8.0], [7.1, 2.8, 0], 34],
+      [tPay + 0.3, [-0.6, 2.9, 9.2], [7.3, 3.3, 0], 34],
+      [beat.t1, [-1.8, 3.2, 10.0], [7.6, 3.5, 0], 34],
+    ]);
+    // the cube rolls in, the door opens around it, then the PAID tag joins the frame
+    frameFit([
+      [1 - span(t, 658.0, 659.6), [[px - 1.15, px + 1.15, CUBE_Y - 0.95, CUBE_Y + 1.05, -1.05, 1.05]]],
+      [1, [doorBox()]],
+      [span(t, 649.0, 650.0), [paidTagBox]],
     ]);
   }
 
@@ -2402,10 +2200,12 @@ export function createWorld(renderer) {
     sparks.set([]);
     counterGrp.visible = false;
     camKeys(t, [
-      [beat.t0, [14.5, 7.8, 21.5], [2.0, 1.5, 0]],
-      [689.4, [-5.5, 14.5, 34.0], [0.2, 1.2, 0]],
-      [beat.t1, [-27.0, 25.0, 47.0], [0, 0.4, 0]],
+      [beat.t0, [14.5, 7.8, 21.5], [2.0, 1.5, 0], 34],
+      [689.4, [-5.5, 14.5, 34.0], [0.2, 1.2, 0], 34],
+      [beat.t1, [-27.0, 25.0, 47.0], [0, 0.4, 0], 34],
     ]);
+    // three lanes, three storefronts — kept whole for the whole pull-back
+    frameFit([[1, [[-13.1, 9.6, G, 6.4, -7.8, 7.8]]]]);
   }
 
   /* ───────────────────────── frame dispatcher ───────────────────────── */
@@ -2416,20 +2216,8 @@ export function createWorld(renderer) {
     resetSet();
     updateOrbs(t);
     switch (beat.shot) {
-      case 'hook':
-        shotHook(t, beat);
-        break;
-      case 'button':
-        shotButton(t, beat);
-        break;
       case 'factory':
         shotFactory(t, beat);
-        break;
-      case 'pullback':
-        shotPullback(t, beat);
-        break;
-      case 'wall':
-        shotWall(t, beat);
         break;
       case 'dome':
         shotDome(t, beat);

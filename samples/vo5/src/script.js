@@ -15,7 +15,7 @@
 export const DURATION = 715.4;
 
 export const CHAPTERS = [
-  { id: 'ch0', n: '00', name: 'Cold open · The feature factory', t0: 0, t1: 92.2 },
+  { id: 'ch0', n: '00', name: 'Cold open · 2 a.m.', t0: 0, t1: 92.2 },
   { id: 'ch1', n: '01', name: 'Act I · The comfort trap', t0: 92.2, t1: 160.4 },
   { id: 'ch2', n: '02', name: 'Act II · Shipping to silence', t0: 160.4, t1: 423.1 },
   { id: 'ch3', n: '03', name: 'Act III · The workflow shift', t0: 423.1, t1: 510.9 },
@@ -25,24 +25,41 @@ export const CHAPTERS = [
 const b = (t0, t1, kind, props = {}) => ({ t0, t1, kind, ...props });
 
 export const BEATS = [
-  /* ═════════════════════ COLD OPEN · THE FEATURE FACTORY ═════════════════════ */
+  /* ═════════════════════ COLD OPEN · 2 A.M. ═════════════════════ */
 
-  b(0, 6.0, 'world', {
-    shot: 'hook',
+  b(0, 6.0, 'open', {
+    cut: true,
     kicker: '2 a.m.',
-    cues: [{ at: 0.12, k: 'riser' }],
+    cues: [
+      { at: 0.95, k: 'pulse' },
+      { at: 1.31, k: 'pulse' },
+      { at: 1.67, k: 'pulse' },
+      { at: 2.03, k: 'pulse' },
+      { at: 2.39, k: 'pulse' },
+      { at: 2.72, k: 'thump' },
+    ],
   }),
 
-  b(6.0, 20.9, 'world', {
-    shot: 'button',
+  b(6.0, 13.36, 'devtool', {
+    cut: true,
+    kicker: 'Your AI coding tool',
     cues: [
-      { at: 6.06, k: 'whoosh' },
-      { at: 8.94, k: 'item' },
-      { at: 10.3, k: 'spark' },
-      { at: 11.06, k: 'thump' },
-      { at: 13.36, k: 'whoosh' },
-      { at: 16.2, k: 'pulse' },
-      { at: 18.5, k: 'chime' },
+      { at: 6.04, k: 'whoosh' },
+      { at: 8.06, k: 'item' },
+      { at: 12.42, k: 'thump' },
+      { at: 12.66, k: 'notice' },
+    ],
+  }),
+
+  b(13.36, 20.9, 'billion', {
+    cut: true,
+    kicker: 'Whispered to yourself',
+    cues: [
+      { at: 13.4, k: 'whoosh' },
+      { at: 16.05, k: 'thump' },
+      { at: 16.5, k: 'pulse' },
+      { at: 17.7, k: 'item' },
+      { at: 19.1, k: 'chime' },
     ],
   }),
 
@@ -52,13 +69,23 @@ export const BEATS = [
     tag: { s: 'More times than I can remember.', at: 27.6, tone: 'gold' },
   }),
 
-  b(30.4, 44.6, 'world', {
-    shot: 'factory',
+  b(30.4, 44.6, 'drift', {
+    cut: true,
+    kicker: 'Where you type a prompt',
     cues: [
-      { at: 30.74, k: 'item', label: 'dark mode' },
-      { at: 34.2, k: 'item', label: 'animated charts' },
-      { at: 37.8, k: 'item', label: 'page transitions' },
-      { at: 40.6, k: 'item', label: '17 toggles' },
+      { at: 30.5, k: 'item' },
+      { at: 31.86, k: 'thump' },
+      { at: 32.72, k: 'chime' },
+      { at: 34.05, k: 'item' },
+      { at: 35.36, k: 'thump' },
+      { at: 36.24, k: 'chime' },
+      { at: 37.56, k: 'item' },
+      { at: 38.42, k: 'whoosh' },
+      { at: 39.46, k: 'item' },
+      { at: 40.44, k: 'thump' },
+      { at: 41.2, k: 'clank' },
+      { at: 42.15, k: 'spark' },
+      { at: 43.36, k: 'buzz' },
     ],
   }),
 
@@ -68,24 +95,39 @@ export const BEATS = [
     tag: { s: 'One weekend from a tropical island.', at: 56.0, tone: 'gold' },
   }),
 
-  b(58.4, 70.7, 'world', {
-    shot: 'pullback',
+  b(58.4, 62.98, 'island', {
+    cut: true,
+    kicker: 'One weekend away',
     cues: [
       { at: 58.5, k: 'whoosh' },
-      { at: 63.0, k: 'spark' },
-      { at: 66.1, k: 'clank' },
-      { at: 66.9, k: 'impact' },
-      { at: 68.0, k: 'sign' },
+      { at: 60.98, k: 'drop' },
     ],
   }),
 
-  b(70.7, 84.1, 'world', {
-    shot: 'wall',
+  b(62.98, 70.72, 'dump', {
+    cut: true,
+    kicker: 'Until you zoom out',
+    cues: [
+      { at: 63.0, k: 'whoosh' },
+      { at: 64.5, k: 'clank' },
+      { at: 65.3, k: 'clank' },
+      { at: 66.4, k: 'clank' },
+      { at: 67.2, k: 'clank' },
+      { at: 68.3, k: 'clank' },
+      { at: 69.2, k: 'impact' },
+    ],
+  }),
+
+  b(70.72, 84.1, 'nobody', {
+    cut: true,
+    kicker: 'The other side of the wall',
     cues: [
       { at: 71.0, k: 'thump' },
+      { at: 73.0, k: 'pulse' },
       { at: 75.9, k: 'whoosh' },
       { at: 78.4, k: 'thump' },
       { at: 80.4, k: 'drop' },
+      { at: 81.9, k: 'chime' },
     ],
   }),
 

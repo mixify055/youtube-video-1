@@ -64,7 +64,8 @@ export class Film {
     const b = BEATS[i];
     const ch = chapterAt(tt);
     const prev = i > 0 ? BEATS[i - 1] : null;
-    const canBlend = prev && prev.kind !== 'world' && b.kind !== 'world';
+    // a beat marked `cut` lands on a hard cut instead of the slide blend
+    const canBlend = prev && prev.kind !== 'world' && b.kind !== 'world' && !b.cut;
     const kIn = canBlend ? ease.outCubic(span(tt, b.t0, b.t0 + IN)) : 1;
 
     if (canBlend && kIn < 1) {

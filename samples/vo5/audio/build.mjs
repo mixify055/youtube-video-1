@@ -276,6 +276,11 @@ function worldCues(b) {
 
 function cuesFor(b) {
   const dur = b.t1 - b.t0;
+  // 2D beats can carry an explicit cue list too (the cold open does)
+  if (b.kind !== 'world' && b.cues && b.cues.length) {
+    worldCues(b);
+    return;
+  }
   switch (b.kind) {
     case 'world': {
       worldCues(b);

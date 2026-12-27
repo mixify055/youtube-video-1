@@ -63,7 +63,7 @@ let lastBeat = null;
 
 function worldFlash(t, beat) {
   const d = t - beat.t0;
-  const amp = beat.shot === 'button' || beat.shot === 'monitor' || beat.shot === 'paid' ? 0.16 : 0.26;
+  const amp = beat.shot === 'monitor' || beat.shot === 'paid' ? 0.16 : 0.26;
   if (d < 0 || d > 0.3) return 0;
   return amp * Math.exp(-d / 0.055);
 }

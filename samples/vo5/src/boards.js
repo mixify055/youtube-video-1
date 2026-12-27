@@ -5,6 +5,7 @@
  */
 
 import { clamp, sat, span, lerp, ease, pulse, spring, rng, roundRect, font, FONT_SANS, FONT_MONO } from './kit.js';
+import { openBoards } from './boards-open.js';
 
 export const W = 1920;
 export const H = 1080;
@@ -3265,6 +3266,8 @@ P.endcard = (ctx, beat, t) => {
 
 /* ───────────────────────── registry ───────────────────────── */
 
+const OPEN = openBoards({ text, measure, glass, glowDot, badge, roundRect, rgba, glyph, C, W, H, FONT_SANS, FONT_MONO, span, sat, lerp, ease, pulse });
+
 const DRAW = {
   title: dTitle,
   words: dWords,
@@ -3277,6 +3280,7 @@ const DRAW = {
   diagram: dDiagram,
   compare: dCompare,
   brand: dBrand,
+  ...OPEN,
   panel: (ctx, beat, t) => {
     const fn = P[beat.v];
     if (fn) fn(ctx, beat, t);
