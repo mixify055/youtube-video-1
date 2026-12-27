@@ -874,6 +874,218 @@ export function createWorld(renderer) {
     camera.lookAt(lookTarget);
   }
 
+  /* ───────────────────────── safe-frame camera fit ─────────────────────────
+     Same pass as video 5. Every shot names what the viewer has to see as
+     weighted groups of boxes — world AABBs [x0,x1,y0,y1,z0,z1] or plates that
+     face the camera { p, hw, hh } — and fitShot() dollies the camera back
+     along its own view axis (never sideways, never closer, never re-aimed)
+     just far enough for every corner to sit inside the safe rect, clear of
+     the frame edges and the player chrome. Group weights ramp with each
+     plate pop-in, so the push-back stays smooth and a frame remains a pure
+     function of t. */
+
+  const SAFE_X = 0.88;
+  const SAFE_Y = 0.7;
+  const _fwd = new THREE.Vector3();
+  const _rgt = new THREE.Vector3();
+  const _upv = new THREE.Vector3();
+  const _rel = new THREE.Vector3();
+  const _box3 = new THREE.Box3();
+
+  function frameFit(groups) {
+    camera.updateMatrixWorld();
+    camera.getWorldDirection(_fwd);
+    _rgt.crossVectors(_fwd, camera.up).normalize();
+    _upv.crossVectors(_rgt, _fwd).normalize();
+    const tanY = Math.tan((camera.fov * Math.PI) / 360);
+    const tanX = tanY * camera.aspect;
+    const { x: cx, y: cy, z: cz } = camera.position;
+    let acc = 0;
+    let wsum = 0;
+    for (const [w, boxes] of groups) {
+      if (w <= 0.001) continue;
+      let back = 0;
+      for (const bx of boxes) {
+        if (bx.p) {
+          for (let i = 0; i < 4; i++) {
+            _rel.set(bx.p[0] - cx, bx.p[1] - cy, bx.p[2] - cz)
+              .addScaledVector(_rgt, i & 1 ? bx.hw : -bx.hw)
+              .addScaledVector(_upv, i & 2 ? bx.hh : -bx.hh);
+            const depth = _rel.dot(_fwd);
+            const need = Math.max(Math.abs(_rel.dot(_rgt)) / (tanX * SAFE_X), Math.abs(_rel.dot(_upv)) / (tanY * SAFE_Y));
+            if (need - depth > back) back = need - depth;
+          }
+          continue;
+        }
+        for (let i = 0; i < 8; i++) {
+          _rel.set((i & 1 ? bx[1] : bx[0]) - cx, (i & 2 ? bx[3] : bx[2]) - cy, (i & 4 ? bx[5] : bx[4]) - cz);
+          const depth = _rel.dot(_fwd);
+          const need = Math.max(Math.abs(_rel.dot(_rgt)) / (tanX * SAFE_X), Math.abs(_rel.dot(_upv)) / (tanY * SAFE_Y));
+          if (need - depth > back) back = need - depth;
+        }
+      }
+      // the farthest any requested group needs; the weight ramps it in smoothly
+      const needBack = w * Math.min(45, Math.max(0, back));
+      if (needBack > acc) acc = needBack;
+      wsum += w;
+    }
+    if (wsum > 0 && acc > 0.001) camera.position.addScaledVector(_fwd, -acc);
+  }
+
+  // bounding box of the visible meshes under an object — glow sprites and
+  // other billboards are skipped so a soft light halo never drags the frame
+  const _bxTmp = new THREE.Box3();
+  function boxOf(o) {
+    _box3.makeEmpty();
+    const visit = (n) => {
+      if (!n.visible) return;
+      if (n.isMesh) {
+        _bxTmp.setFromObject(n);
+        _box3.union(_bxTmp);
+      }
+      for (const c of n.children) visit(c);
+    };
+    visit(o);
+    return [_box3.min.x, _box3.max.x, _box3.min.y, _box3.max.y, _box3.min.z, _box3.max.z];
+  }
+  const union = (objs) => {
+    let b = null;
+    for (const o of objs) {
+      if (!o.visible) continue;
+      const wb = boxOf(o);
+      if (!Number.isFinite(wb[0])) continue;
+      b = b
+        ? [Math.min(b[0], wb[0]), Math.max(b[1], wb[1]), Math.min(b[2], wb[2]), Math.max(b[3], wb[3]), Math.min(b[4], wb[4]), Math.max(b[5], wb[5])]
+        : wb;
+    }
+    return b;
+  };
+  // a plate() chip is a 3.6 × 0.9 plane scaled by `scale` and turned to face the camera
+  const pl = (x, y, z, scale = 1) => ({ p: [x, y, z], hw: 1.78 * scale, hh: 0.45 * scale });
+  const PED = [-2.7, 2.7, 0, 0.95, -2.7, 2.7];
+
+  function fitShot(shot, t, beat) {
+    scene.updateMatrixWorld(true);
+    const cube = boxOf(appCube);
+    const g = [];
+    switch (shot) {
+      case 'hook':
+        g.push([1, [cube, PED]], [span(t, 3.64, 4.14), [pl(0, 4.35, 0.6, 0.95)]]);
+        break;
+      case 'sunday': {
+        g.push([1, [cube, PED]]);
+        const toolOut = 1 - span(t, 11.3, 11.9);
+        for (const [at, x, y, z] of [[7.18, -4.0, 3.9, 2.72], [8.48, 0.2, 5.1, 1.6], [9.22, 4.0, 3.9, 0.48]]) {
+          g.push([span(t, at, at + 0.4) * toolOut, [pl(x, y, z, 0.82)]]);
+        }
+        for (const [at, x, y, z] of [[14.54, -4.5, 3.2, 1.6], [15.16, -1.6, 5.1, 1.2], [16.66, 1.7, 5.1, 1.2], [17.1, 4.4, 3.4, 1.9]]) {
+          g.push([span(t, at, at + 0.4), [pl(x, y, z, 0.78)]]);
+        }
+        break;
+      }
+      case 'billboard':
+        g.push([1, [[-8.6, 8.6, 5.1, 14.3, -17.4, -16.6]]], [0.45, [cube]]);
+        break;
+      case 'loop': {
+        const k = span(t, 40.3, 46.9);
+        const top = CUBE_Y + 1.2 + 7.4 * 1.45 * k;
+        g.push([1, [cube, [-1.05, 1.05, CUBE_Y, top, -1.05, 1.05]]]);
+        break;
+      }
+      case 'arcade': {
+        g.push([1, [boxOf(pylon), pl(PYLON_POS.x, 8.5, PYLON_POS.z + 0.6, 0.95)]]);
+        const toolOut = 1 - span(t, 75.4, 76.0);
+        for (const [at, ox, oy] of [[71.6, -3.4, 6.6], [72.38, 3.3, 6.2], [72.9, 0.0, 7.6]]) {
+          g.push([span(t, at, at + 0.4) * toolOut, [pl(PYLON_POS.x + ox, oy, PYLON_POS.z + 2.0, 0.66)]]);
+        }
+        g.push([span(t, 81.9, 82.4), [pl(PYLON_POS.x - 0.2, 9.9, PYLON_POS.z + 1.0, 1.05)]]);
+        break;
+      }
+      case 'flatline':
+        g.push([1, [boxOf(deskGrp), boxOf(pylon)]]);
+        break;
+      case 'graveyard':
+        g.push([1, [boxOf(graveyard)]], [span(t, 114.2, 114.8), [pl(-15.2, 6.6, -8.0, 2.5)]]);
+        break;
+      case 'flip': {
+        g.push([1, [cube, PED]]);
+        const plat = union(platforms);
+        if (plat) g.push([1, [plat]]);
+        if (community.visible) g.push([1, [boxOf(community)]]);
+        for (const [at, x, y, z] of [[175.72, -4.6, 10.4, 1.8], [177.28, 0.3, 11.6, 1.4], [178.22, 4.7, 10.4, 1.8]]) {
+          g.push([span(t, at, at + 0.4), [pl(x, y, z, 0.72)]]);
+        }
+        break;
+      }
+      case 'funnel': {
+        g.push([1, [boxOf(funnelGrp)]]);
+        for (const [x, y, z, sc] of [[-11.4, 22.4, 1.2, 0.9], [-(funR(19.8) + 2.4), 20.0, 1.2, 0.7], [-(funR(17.4) + 2.4), 17.6, 1.2, 0.7], [-(funR(12.6) + 2.4), 12.8, 1.2, 0.6]]) {
+          g.push([0.95, [pl(x, y, z, sc)]]);
+        }
+        for (const [at, x, y, sc] of [[219.6, -6.6, 24.4, 0.8], [223.94, -0.3, 25.3, 0.8], [224.88, 6.2, 24.4, 0.8]]) {
+          g.push([span(t, at, at + 0.4), [pl(x, y, 2.6, sc)]]);
+        }
+        leakPorts.forEach((p, k) => {
+          const at = 227.66 + k * 0.22;
+          g.push([smooth(at, at + 0.35, t), [pl(p.tip.x * 1.25, p.tip.y + 0.5, p.tip.z * 1.25 + 0.6, 0.62)]]);
+        });
+        g.push([span(t, 227.66, 228.2), [pl(0, 25.2, 1.6, 1.1)]], [span(t, 229.9, 230.4), [pl(0, 11.4, 6.4, 1.0)]]);
+        break;
+      }
+      case 'dropoff': {
+        g.push([1, [boxOf(funnelGrp)]]);
+        const tip = leakPorts[2].tip;
+        g.push([1, [pl(tip.x * 1.22, tip.y + 1.2, tip.z * 1.22 + 0.4, 0.8)]], [span(t, 273.8, 274.3), [pl(tip.x * 1.05, tip.y + 3.4, tip.z * 1.05 + 1.2, 1.0)]]);
+        const crate = featCubes[7];
+        if (crate.visible) {
+          const cp = crate.position;
+          g.push([0.9, [boxOf(crate), pl(cp.x + 0.2, cp.y + 1.9, cp.z + 0.2, 0.78)]]);
+        }
+        break;
+      }
+      case 'live': {
+        g.push([1, [cube]]);
+        for (const [at, ph] of [[322.32, 0.0], [323.02, 2.1], [324.02, 4.2]]) {
+          const a = ph + (t - beat.t0) * 0.75;
+          g.push([span(t, at, at + 0.4), [pl(Math.cos(a) * 5.2, 6.1, Math.sin(a) * 5.2, 0.72)]]);
+        }
+        const fling = ease.inCubic(span(t, 325.34, 326.6));
+        builders.forEach((b, i) => {
+          if (!b.visible) return;
+          const a = -1.35 + i * 0.9 + 0.2;
+          const r = lerp(7.4, 21, fling);
+          g.push([b.material.opacity, [pl(Math.sin(a) * r, lerp(2.6, 4.6, fling), Math.cos(a) * r, 0.76 * (1 - fling * 0.7))]]);
+        });
+        break;
+      }
+      case 'console': {
+        g.push([1, [boxOf(consoleGrp), cube, PED]]);
+        g.push([span(t, 345.12, 345.7), [pl(0, 9.4, 0.8, 1.2)]]);
+        for (const [at, x] of [[349.68, -3.6], [350.5, 3.6]]) g.push([span(t, at, at + 0.4), [pl(x, 6.6, 1.6, 0.8)]]);
+        BUILDER_NAMES.forEach((name, i) => {
+          const at = [352.7, 353.7, 354.42, 355.14][i];
+          const x = [-5.0, -1.9, 1.9, 5.0][i];
+          const y = [2.9, 2.0, 2.0, 2.9][i];
+          g.push([span(t, at, at + 0.4), [pl(x, y, 2.9, 0.6)]]);
+        });
+        break;
+      }
+      case 'workspace': {
+        g.push([1, [boxOf(consoleGrp)]]);
+        const pan = union(wsPanels.map((w) => w.grp));
+        if (pan) g.push([1, [pan]]);
+        g.push([span(t, 367.44, 367.9), [pl(0, 10.2, 1.6, 1.3)]]);
+        break;
+      }
+      case 'fork': {
+        g.push([1, [cube, PED, [-8.6, 8.6, 5.1, 14.3, -17.4, -16.6]]]);
+        g.push([0.7, [boxOf(peopleGrp)]], [span(t, 399.9, 400.5), [pl(FAR_PEOPLE.x, 6.4, FAR_PEOPLE.z + 2, 2.4)]]);
+        break;
+      }
+    }
+    frameFit(g);
+  }
+
   /* ───────────────────────── reset ───────────────────────── */
 
   function resetSet() {
@@ -1088,6 +1300,7 @@ export function createWorld(renderer) {
 
   /* 4 — building in circles: laps pile up as a tower of features */
   function shotLoop(t, beat) {
+    billboard.visible = false;
     grid.material.opacity = 0.08;
     placeToken(t, 0.33);
     const spawns = [40.3, 41.42, 42.86, 43.7, 44.4, 45.08, 46.22];
@@ -1714,6 +1927,7 @@ export function createWorld(renderer) {
     }
     // deterministic cue-driven rings (kept in one place so any shot can use ringAt)
     for (const [at, x, y, z, o] of ringPulsesThisFrame) ringPulse(at, x, y, z, o);
+    fitShot(beat.shot, t, beat);
     updateSparks(t);
     updateRings(t);
     renderer.render(scene, camera);
