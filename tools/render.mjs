@@ -52,7 +52,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-await page.goto(`http://localhost:${PORT}/?render=1${CUT !== 'v3' ? `&cut=${CUT}` : ''}${SCALE !== 1 ? `&scale=${SCALE}` : ''}`, { waitUntil: 'load' });
+await page.goto(`http://localhost:${PORT}/v3.html?render=1${CUT !== 'v3' ? `&cut=${CUT}` : ''}${SCALE !== 1 ? `&scale=${SCALE}` : ''}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready === true);
 
 const duration = await page.evaluate(() => window.__duration);

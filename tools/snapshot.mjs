@@ -14,7 +14,7 @@ const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
 
-await page.goto('http://localhost:12000/?render=1', { waitUntil: 'load' });
+await page.goto('http://localhost:12000/v3.html?render=1', { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready === true, { timeout: 30000 });
 
 for (const t of times) {

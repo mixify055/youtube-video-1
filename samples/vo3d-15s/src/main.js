@@ -8,7 +8,8 @@ import { Film } from './film.js';
 
 const { clamp, lerp, span, sat, ease, pulse, smooth, spring, rng } = K;
 
-const RENDER = new URLSearchParams(location.search).has('render');
+const QUERY = new URLSearchParams(location.search);
+const RENDER = QUERY.has('render');
 
 /**
  * Cut points and beat cues, taken from the word-timed transcript of the
@@ -1345,8 +1346,9 @@ async function boot() {
   });
   audio.addEventListener('ended', () => setPlaying(false));
 
-  // idle: hold on the closing frame until the user presses play
-  currentT = TL.duration - 0.05;
+  // idle: hold on the closing frame until the user presses play, unless the
+  // library links straight to the first frame
+  currentT = QUERY.get('start') === '0' ? 0 : TL.duration - 0.05;
   setTime(currentT);
   audio.addEventListener('loadedmetadata', () => {
     setTime(currentT);

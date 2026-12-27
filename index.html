@@ -1,44 +1,54 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>The $0 SaaS Graveyard — visuals</title>
-<link rel="stylesheet" href="./public/fonts/fonts.css" />
-<link rel="stylesheet" href="./src/style.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>atai.ink — Visual library</title>
+  <meta name="description" content="Every video, live visual and audio clip in the atai.ink library, playable right here in the browser — nothing is rendered." />
+  <meta name="theme-color" content="#05060b" />
+  <link rel="stylesheet" href="./public/fonts/fonts.css" />
+  <link rel="stylesheet" href="./hub/library.css" />
 </head>
 <body>
-  <div id="fit">
-    <div id="stage">
-      <div id="scene"></div>
-      <div id="fx">
-        <div id="impact"></div>
-        <div id="bars"><i></i><i></i></div>
-        <div id="grain"></div>
-        <div id="vignette"></div>
-        <div id="flash"></div>
-      </div>
-      <div id="hud">
-        <div id="tag"></div>
-        <div id="prog"><div id="ticks"></div><i id="fill"></i></div>
-      </div>
-      <div id="caps"><div id="cap-inner"></div></div>
+  <a class="skip" href="#index">Skip to the library list</a>
+
+  <header class="top">
+    <p class="brand">atai<span>.ink</span></p>
+    <h1>Visual library</h1>
+    <div class="filter">
+      <label class="sr-only" for="filter">Filter the library</label>
+      <input id="filter" type="search" placeholder="Filter titles" autocomplete="off" spellcheck="false" />
     </div>
-  </div>
+  </header>
 
-  <div id="start"><div class="box"><span class="k">test cut</span><span class="b">▶</span><span class="h">click or press space</span></div></div>
+  <main class="shell">
+    <section class="screen" aria-label="Player">
+      <div class="frame" id="frame">
+        <div class="empty" id="empty">
+          <p class="kicker" id="empty-kicker">Nothing rendered</p>
+          <h2 id="empty-title">Pick a title to play it.</h2>
+          <p id="empty-copy">Every visual here is drawn by the page as it plays — the browser reads the code and the audio masters straight from this project.</p>
+          <p class="counts" id="counts"></p>
+        </div>
+        <div class="player" id="player" hidden></div>
+        <p class="loading" id="loading" hidden>Loading player…</p>
+      </div>
 
-  <div id="chrome">
-    <div class="row">
-      <button id="play" class="btn" aria-label="Play / pause">▶</button>
-      <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek" />
-      <span id="clock">0:00 / 0:00</span>
-      <button id="mute" class="btn wide" aria-label="Mute">AUDIO</button>
-    </div>
-    <div id="chapters"></div>
-  </div>
+      <div class="meta" id="meta" hidden>
+        <div class="meta-text">
+          <h2 id="meta-title"></h2>
+          <p id="meta-sub"></p>
+        </div>
+        <div class="meta-side">
+          <span class="meta-info" id="meta-info"></span>
+          <a id="meta-open" href="#" target="_blank" rel="noopener">Open on its own page</a>
+        </div>
+      </div>
+    </section>
 
-  <audio id="voice" preload="auto"></audio>
-  <script type="module" src="./src/main.js"></script>
+    <nav class="index" id="index" aria-label="Library"></nav>
+  </main>
+
+  <script type="module" src="./hub/library.js"></script>
 </body>
 </html>

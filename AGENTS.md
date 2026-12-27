@@ -15,9 +15,18 @@ npm run render:preview           # first 60s -> preview.mp4
 npm run render                   # full v3 cut with the mix -> out/looks-clean-bro-v3.mp4
 ```
 
-`http://localhost:12000/` is the player (space = play, drag = scrub).
-`?render=1` exposes `window.__renderFrame(t)` and hides the controls.
-`/compare.html` shows three treatments of the same moment, keys 1-2-3.
+`http://localhost:12000/` is the **library**: every live visual, audio file and
+rendered clip in the tree, playable in the browser without rendering a frame.
+It is driven by `GET /api/library` (`tools/library.mjs`), which scans the
+project on each request, so new voiceovers and samples appear on reload.
+`npm run library` writes `library.json`, the fallback list the page reads when
+it is hosted without the API — re-run it after adding or removing media.
+
+Each visual plays from its own page: `/v3.html?cut=v3` (video 3),
+`/v3.html?cut=v1` (the ten-part cut), `/samples/<name>/index.html` (the 3D
+films). On those pages space = play, drag = scrub, and `?render=1` exposes
+`window.__renderFrame(t)` and hides the controls. `/compare.html` shows three
+treatments of the same moment, keys 1-2-3.
 
 ## Soundtrack
 

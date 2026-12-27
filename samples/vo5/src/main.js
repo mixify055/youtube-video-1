@@ -261,7 +261,8 @@ async function boot() {
   });
   audio.addEventListener('ended', () => setPlaying(false));
 
-  currentT = DURATION - 0.05;
+  // Idle on the closing frame; the library links ask for the first frame instead.
+  currentT = QUERY.get('start') === '0' ? 0 : DURATION - 0.05;
   setTime(currentT);
   audio.addEventListener('loadedmetadata', () => {
     setTime(currentT);

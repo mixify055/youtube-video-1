@@ -4,6 +4,7 @@
   "description": "Code-driven open-world visuals for the \"looks clean, bro\" voiceover",
   "scripts": {
     "serve": "node tools/serve.mjs 12000",
+    "library": "node tools/library.mjs",
     "mix": "node tools/audio/mix.mjs",
     "snapshot": "node tools/snapshot.mjs",
     "render": "node tools/render.mjs",

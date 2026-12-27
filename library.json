@@ -1,0 +1,273 @@
+{
+  "groups": [
+    {
+      "id": "live",
+      "label": "Live visuals",
+      "note": "Drawn by the page as you watch — no MP4, no render.",
+      "items": [
+        {
+          "id": "live-v3",
+          "kind": "iframe",
+          "title": "Video 3 — The $0 SaaS Graveyard",
+          "sub": "2D cut · kinetic type, boards and UI cards",
+          "src": "/v3.html?cut=v3",
+          "meta": "7:17"
+        },
+        {
+          "id": "live-v1",
+          "kind": "iframe",
+          "title": "Video 1 — looks clean, bro",
+          "sub": "The original ten-part cut",
+          "src": "/v3.html?cut=v1",
+          "meta": "17:29"
+        },
+        {
+          "id": "live-vo3d-15s",
+          "kind": "iframe",
+          "title": "Full film — Voiceover-driven 3D",
+          "sub": "Voiceover-driven 3D · the film that set the look",
+          "src": "/samples/vo3d-15s/index.html?start=0",
+          "meta": "10:23"
+        },
+        {
+          "id": "live-vo5",
+          "kind": "iframe",
+          "title": "Video 5 — The invisible wall",
+          "sub": "Feature Factory 3D · 71 beats",
+          "src": "/samples/vo5/index.html?start=0",
+          "meta": "11:55"
+        },
+        {
+          "id": "live-vo6",
+          "kind": "iframe",
+          "title": "Video 6 — The missing playbook",
+          "sub": "The Loop District 3D · 57 beats",
+          "src": "/samples/vo6/index.html?start=0",
+          "meta": "7:06"
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "label": "Audio",
+      "note": "Voiceovers, masters and stems.",
+      "items": [
+        {
+          "id": "audio-full video audio.mp3",
+          "kind": "audio",
+          "title": "Video 1 — voiceover (original master)",
+          "sub": "full video audio.mp3",
+          "src": "/full%20video%20audio.mp3",
+          "meta": "25.2 MB"
+        },
+        {
+          "id": "audio-part3 and4.mp3",
+          "kind": "audio",
+          "title": "Parts 3 & 4 — voiceover",
+          "sub": "part3 and4.mp3",
+          "src": "/part3%20and4.mp3",
+          "meta": "8.9 MB"
+        },
+        {
+          "id": "audio-part5.mp3",
+          "kind": "audio",
+          "title": "Part 5 — voiceover",
+          "sub": "part5.mp3",
+          "src": "/part5.mp3",
+          "meta": "3.6 MB"
+        },
+        {
+          "id": "audio-video 3 audio.mp3",
+          "kind": "audio",
+          "title": "Video 3 — voiceover",
+          "sub": "video 3 audio.mp3",
+          "src": "/video%203%20audio.mp3",
+          "meta": "14.0 MB"
+        },
+        {
+          "id": "audio-video2-audio.mp3",
+          "kind": "audio",
+          "title": "Video 2 — voiceover",
+          "sub": "video2-audio.mp3",
+          "src": "/video2-audio.mp3",
+          "meta": "9.2 MB"
+        },
+        {
+          "id": "audio-audio/master.m4a",
+          "kind": "audio",
+          "title": "Video 1 — full mix",
+          "sub": "audio/master.m4a",
+          "src": "/audio/master.m4a",
+          "meta": "21.7 MB"
+        },
+        {
+          "id": "audio-assets/audio/sample-vo.mp3",
+          "kind": "audio",
+          "title": "3D sample — voiceover",
+          "sub": "assets/audio/sample-vo.mp3",
+          "src": "/assets/audio/sample-vo.mp3",
+          "meta": "15.0 MB"
+        },
+        {
+          "id": "audio-assets/audio/v3-mix.m4a",
+          "kind": "audio",
+          "title": "Video 3 — full mix (voice + score + foley)",
+          "sub": "assets/audio/v3-mix.m4a",
+          "src": "/assets/audio/v3-mix.m4a",
+          "meta": "14.5 MB"
+        },
+        {
+          "id": "audio-assets/audio/v3-music.m4a",
+          "kind": "audio",
+          "title": "Video 3 — score stem",
+          "sub": "assets/audio/v3-music.m4a",
+          "src": "/assets/audio/v3-music.m4a",
+          "meta": "11.2 MB"
+        },
+        {
+          "id": "audio-assets/audio/v3-sfx.m4a",
+          "kind": "audio",
+          "title": "Video 3 — foley stem",
+          "sub": "assets/audio/v3-sfx.m4a",
+          "src": "/assets/audio/v3-sfx.m4a",
+          "meta": "7.2 MB"
+        },
+        {
+          "id": "audio-assets/audio/v5-part1.mp3",
+          "kind": "audio",
+          "title": "Video 5 — voiceover part one",
+          "sub": "assets/audio/v5-part1.mp3",
+          "src": "/assets/audio/v5-part1.mp3",
+          "meta": "10.2 MB"
+        },
+        {
+          "id": "audio-assets/audio/v5-part2.mp3",
+          "kind": "audio",
+          "title": "Video 5 — voiceover part two",
+          "sub": "assets/audio/v5-part2.mp3",
+          "src": "/assets/audio/v5-part2.mp3",
+          "meta": "2.4 MB"
+        },
+        {
+          "id": "audio-assets/audio/v5-vo.mp3",
+          "kind": "audio",
+          "title": "Video 5 — voiceover, full take",
+          "sub": "assets/audio/v5-vo.mp3",
+          "src": "/assets/audio/v5-vo.mp3",
+          "meta": "17.2 MB"
+        },
+        {
+          "id": "audio-assets/audio/v6-vo.mp3",
+          "kind": "audio",
+          "title": "Video 6 — voiceover",
+          "sub": "assets/audio/v6-vo.mp3",
+          "src": "/assets/audio/v6-vo.mp3",
+          "meta": "6.8 MB"
+        },
+        {
+          "id": "audio-samples/vo3d-15s/audio/full-mix.m4a",
+          "kind": "audio",
+          "title": "3D film — full mix",
+          "sub": "samples/vo3d-15s/audio/full-mix.m4a",
+          "src": "/samples/vo3d-15s/audio/full-mix.m4a",
+          "meta": "15.6 MB"
+        },
+        {
+          "id": "audio-samples/vo3d-15s/audio/sample-mix.m4a",
+          "kind": "audio",
+          "title": "3D sample — mix",
+          "sub": "samples/vo3d-15s/audio/sample-mix.m4a",
+          "src": "/samples/vo3d-15s/audio/sample-mix.m4a",
+          "meta": "0.4 MB"
+        },
+        {
+          "id": "audio-samples/vo5/audio/full-mix.m4a",
+          "kind": "audio",
+          "title": "Video 5 — full mix",
+          "sub": "samples/vo5/audio/full-mix.m4a",
+          "src": "/samples/vo5/audio/full-mix.m4a",
+          "meta": "18.0 MB"
+        },
+        {
+          "id": "audio-samples/vo6/audio/full-mix.m4a",
+          "kind": "audio",
+          "title": "Video 6 — full mix",
+          "sub": "samples/vo6/audio/full-mix.m4a",
+          "src": "/samples/vo6/audio/full-mix.m4a",
+          "meta": "10.3 MB"
+        }
+      ]
+    },
+    {
+      "id": "clips",
+      "label": "Rendered clips",
+      "note": "MP4s already sitting in the tree.",
+      "items": [
+        {
+          "id": "clip-AaJ2d1SS_HI9AyN7Oks23w-AaJ2d1SSCqorZpmxQ_9hNQ.mp4",
+          "kind": "video",
+          "title": "AaJ2d1SS_HI9AyN7Oks23w-AaJ2d1SSCqorZpmxQ_9hNQ",
+          "sub": "AaJ2d1SS_HI9AyN7Oks23w-AaJ2d1SSCqorZpmxQ_9hNQ.mp4",
+          "src": "/AaJ2d1SS_HI9AyN7Oks23w-AaJ2d1SSCqorZpmxQ_9hNQ.mp4",
+          "meta": "2.4 MB"
+        },
+        {
+          "id": "clip-Team + 2 Months vs 1 Weekend (Video).mp4",
+          "kind": "video",
+          "title": "Team + 2 Months vs 1 Weekend (Video)",
+          "sub": "Team + 2 Months vs 1 Weekend (Video).mp4",
+          "src": "/Team%20%2B%202%20Months%20vs%201%20Weekend%20(Video).mp4",
+          "meta": "0.9 MB"
+        },
+        {
+          "id": "clip-samples/vo3d-15s/out/test-beat.mp4",
+          "kind": "video",
+          "title": "test-beat",
+          "sub": "samples/vo3d-15s/out/test-beat.mp4",
+          "src": "/samples/vo3d-15s/out/test-beat.mp4",
+          "meta": "2.8 MB"
+        },
+        {
+          "id": "clip-samples/vo3d-15s/out/test-cut.mp4",
+          "kind": "video",
+          "title": "test-cut",
+          "sub": "samples/vo3d-15s/out/test-cut.mp4",
+          "src": "/samples/vo3d-15s/out/test-cut.mp4",
+          "meta": "2.8 MB"
+        },
+        {
+          "id": "clip-samples/vo3d-15s/out/vo3d-full-1080p.mp4",
+          "kind": "video",
+          "title": "vo3d-full-1080p",
+          "sub": "samples/vo3d-15s/out/vo3d-full-1080p.mp4",
+          "src": "/samples/vo3d-15s/out/vo3d-full-1080p.mp4",
+          "meta": "119 MB"
+        },
+        {
+          "id": "clip-samples/vo3d-15s/out/vo3d-sample-16s.mp4",
+          "kind": "video",
+          "title": "vo3d-sample-16s",
+          "sub": "samples/vo3d-15s/out/vo3d-sample-16s.mp4",
+          "src": "/samples/vo3d-15s/out/vo3d-sample-16s.mp4",
+          "meta": "29.5 MB"
+        },
+        {
+          "id": "clip-samples/vo3d-15s/out/web-preview.mp4",
+          "kind": "video",
+          "title": "web-preview",
+          "sub": "samples/vo3d-15s/out/web-preview.mp4",
+          "src": "/samples/vo3d-15s/out/web-preview.mp4",
+          "meta": "4.3 MB"
+        },
+        {
+          "id": "clip-samples/vo5/out/vo5-full-1080p.mp4",
+          "kind": "video",
+          "title": "vo5-full-1080p",
+          "sub": "samples/vo5/out/vo5-full-1080p.mp4",
+          "src": "/samples/vo5/out/vo5-full-1080p.mp4",
+          "meta": "225 MB"
+        }
+      ]
+    }
+  ]
+}
